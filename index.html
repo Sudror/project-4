@@ -1,0 +1,4593 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Thai→EN Coach — ระบบฝึกภาษาอังกฤษและวิเคราะห์โครงสร้างภาษา</title>
+<meta name="theme-color" content="#174c5b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Thai→EN Coach">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23174c5b'/%3E%3Ctext x='64' y='74' font-family='sans-serif' font-weight='700' font-size='34' fill='%23ffffff' text-anchor='middle'%3ETH%E2%86%92EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#181d24;
+    --ink-soft:#3d4652;
+    --muted:#667080;
+    --line:#e3e5e0;
+    --line-strong:#cfd3cc;
+    --bg:#f5f5f2;
+    --card:#ffffff;
+    --surface:#f9f9f7;
+    --primary:#174c5b;
+    --primary-dark:#103945;
+    --primary-soft:#edf4f6;
+    --ok:#157347;
+    --ok-bg:#eef8f3;
+    --ok-line:#bddfc9;
+    --warn:#a15c07;
+    --warn-bg:#fdf7eb;
+    --warn-line:#eed6a8;
+    --bad:#be1e3a;
+    --bad-bg:#fdf1f3;
+    --bad-line:#f3c4cd;
+    --shadow:0 1px 3px rgba(24,29,36,.05);
+    --radius:12px;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:'IBM Plex Sans Thai','Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    overflow-x:hidden;
+    padding-bottom:env(safe-area-inset-bottom, 0px);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* =========================================================
+     CLEAN EDITORIAL TOP BAR
+     ========================================================= */
+  .topbar{
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top, 0px);
+    position:sticky;
+    top:0;
+    z-index:50;
+  }
+  .topbar .inner{
+    max-width:1120px;
+    margin:0 auto;
+    padding:12px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:11px;
+  }
+  .brand-mark{
+    width:36px;
+    height:36px;
+    border-radius:8px;
+    background:var(--primary);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:.82rem;
+    letter-spacing:.03em;
+    flex-shrink:0;
+  }
+  .brand h1{
+    margin:0;
+    font-size:1.12rem;
+    font-weight:700;
+    letter-spacing:-.01em;
+    line-height:1.25;
+    color:var(--ink);
+  }
+  .brand p{
+    margin:1px 0 0;
+    color:var(--muted);
+    font-size:.82rem;
+    font-weight:400;
+  }
+  .topbar-action{
+    font:inherit;
+    font-size:.82rem;
+    font-weight:600;
+    padding:7px 13px;
+    border-radius:8px;
+    border:1px solid var(--line-strong);
+    background:var(--card);
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color .15s, background .15s, color .15s;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+  }
+  .topbar-action:hover{
+    border-color:var(--primary);
+    color:var(--primary);
+    background:var(--primary-soft);
+  }
+
+  .ico{
+    width:15px;
+    height:15px;
+    flex-shrink:0;
+    display:inline-block;
+    vertical-align:middle;
+  }
+
+  /* =========================================================
+     MAIN 2-COLUMN LAYOUT
+     ========================================================= */
+  .wrap{
+    max-width:1120px;
+    margin:20px auto 48px;
+    padding:0 18px;
+    display:grid;
+    grid-template-columns:1.48fr 1fr;
+    gap:20px;
+    align-items:start;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+  }
+  .card h3{
+    margin:0 0 14px;
+    font-size:1rem;
+    font-weight:700;
+    color:var(--ink);
+    letter-spacing:-.01em;
+  }
+
+  /* =========================================================
+     UNDERLINE TAB NAVIGATION
+     ========================================================= */
+  .tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px;
+    border-bottom:1px solid var(--line);
+    margin:-4px 0 18px;
+  }
+  .tab-btn{
+    font:inherit;
+    font-size:.87rem;
+    font-weight:500;
+    padding:10px 14px;
+    border:none;
+    border-bottom:2px solid transparent;
+    margin-bottom:-1px;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    transition:color .15s, border-color .15s;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:42px;
+  }
+  .tab-btn:hover{color:var(--ink)}
+  .tab-btn.active{
+    color:var(--primary);
+    font-weight:700;
+    border-bottom-color:var(--primary);
+  }
+  .tab-panel{display:none}
+  .tab-panel.active{display:block;animation:fadeIn .18s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+
+  /* =========================================================
+     TAB 1: COACH MODE (36 EXERCISES + CATEGORY FILTER)
+     ========================================================= */
+  .filter-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:8px 12px;
+    margin-bottom:14px;
+  }
+  .filter-bar label{
+    font-size:.82rem;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .filter-select{
+    font:inherit;
+    font-size:.84rem;
+    font-weight:500;
+    padding:6px 10px;
+    border-radius:7px;
+    border:1px solid var(--line-strong);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+    outline:none;
+    min-width:210px;
+  }
+  .filter-select:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(23,76,91,.12);
+  }
+
+  .meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    color:var(--muted);
+    font-size:.83rem;
+  }
+  .meta-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .mini-badge{
+    font-size:.73rem;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:6px;
+    background:#eff1f3;
+    color:var(--ink-soft);
+    border:1px solid #e1e4e8;
+  }
+  .mini-badge.lv2{background:#faf0f3;color:#9f1239;border-color:#f3d2dc}
+  .mini-badge.cefr{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-line)}
+
+  .prompt{
+    font-size:1.38rem;
+    font-weight:700;
+    margin:12px 0 14px;
+    line-height:1.4;
+    color:var(--ink);
+  }
+  .note{
+    background:var(--warn-bg);
+    border:1px solid var(--warn-line);
+    color:var(--warn);
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:.84rem;
+    margin-top:10px;
+    line-height:1.5;
+  }
+
+  input[type=text], input[type=password], textarea{
+    width:100%;
+    font:inherit;
+    font-size:.98rem;
+    padding:11px 13px;
+    border:1.5px solid var(--line-strong);
+    border-radius:9px;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    background:#fff;
+    color:var(--ink);
+  }
+  input[type=text]:focus, input[type=password]:focus, textarea:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(23,76,91,.11);
+  }
+  textarea{resize:vertical;min-height:92px}
+
+  .bank-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:12px;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .bank-label{font-size:.8rem;color:var(--muted);font-weight:500}
+  .bank-tools{display:flex;gap:6px}
+  .tool-btn{
+    font:inherit;
+    font-size:.78rem;
+    padding:4px 10px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:.15s;
+  }
+  .tool-btn:hover{border-color:var(--primary);color:var(--primary);background:#fff}
+
+  .bank{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:8px;
+  }
+  .chip{
+    font:inherit;
+    font-size:.88rem;
+    padding:6px 12px;
+    border-radius:7px;
+    cursor:pointer;
+    border:1px solid var(--line-strong);
+    background:#fff;
+    color:var(--ink);
+    box-shadow:0 1px 0 var(--line);
+    transition:border-color .12s, background .12s, color .12s;
+    min-height:36px;
+  }
+  .chip:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+  .chip:active{background:#e2eef1}
+
+  .btns{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:14px;
+  }
+  .btn{
+    font:inherit;
+    font-size:.86rem;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    border:1px solid var(--line-strong);
+    background:#fff;
+    color:var(--ink);
+    transition:background .15s, border-color .15s, color .15s;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:40px;
+  }
+  .btn:hover:not(:disabled){border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.primary:hover:not(:disabled){background:var(--primary-dark);border-color:var(--primary-dark);color:#fff}
+  .btn.ok-btn{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.ok-btn:hover:not(:disabled){background:#0f5c38;border-color:#0f5c38;color:#fff}
+  .btn.ghost{color:var(--ink-soft);background:var(--surface);border-color:var(--line)}
+  .btn.ghost:hover:not(:disabled){background:#fff;border-color:var(--line-strong);color:var(--ink)}
+  .btn.sm{padding:5px 10px;font-size:.79rem;min-height:32px;border-radius:7px}
+
+  /* =========================================================
+     RESULT, X-RAY & DUAL-LAYER VERIFICATION CARDS
+     ========================================================= */
+  .result-area{margin-top:16px}
+  .verdict{
+    padding:10px 13px;
+    border-radius:9px;
+    font-weight:600;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    font-size:.89rem;
+  }
+  .verdict.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line)}
+  .verdict.bad{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-line)}
+  .verdict.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+  .verdict.unk{background:var(--surface);color:var(--ink-soft);border:1px solid var(--line)}
+
+  .sentence-box{
+    font-size:1.05rem;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:12px 14px;
+    margin:8px 0 12px;
+    line-height:1.75;
+    word-break:break-word;
+  }
+  mark{
+    background:color-mix(in srgb,var(--c,#be1e3a) 13%,white);
+    border-bottom:2px solid var(--c,#be1e3a);
+    color:inherit;
+    padding:1px 3px;
+    border-radius:3px;
+    font-weight:600;
+  }
+  .err{
+    border:1px solid var(--line);
+    border-left:4px solid var(--c,#be1e3a);
+    border-radius:9px;
+    padding:11px 14px;
+    margin-bottom:10px;
+    background:#fff;
+  }
+  .err-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .tag{
+    display:inline-block;
+    font-size:.74rem;
+    font-weight:600;
+    color:#fff;
+    background:var(--c,#be1e3a);
+    padding:2px 9px;
+    border-radius:5px;
+  }
+  .err-fix{font-size:.94rem;margin-bottom:5px}
+  .err-fix s{color:var(--bad);opacity:.85}
+  .err-fix b{color:var(--ok)}
+  .err-exp{font-size:.85rem;color:var(--ink-soft);margin-top:3px}
+  .err-ref{
+    margin-top:8px;
+    padding-top:7px;
+    border-top:1px solid var(--line);
+    font-size:.78rem;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+
+  .ref-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:10px 13px;
+    margin-top:10px;
+    font-size:.87rem;
+  }
+  .ref-text{color:var(--ink-soft)}
+  .ref-text b{color:var(--ink)}
+  .tts-group{display:flex;gap:6px;flex-wrap:wrap}
+
+  /* Layer 2: LanguageTool Verification Box */
+  .lt-box{
+    margin-top:12px;
+    border-radius:10px;
+    border:1px solid var(--line-strong);
+    background:var(--surface);
+    padding:12px 14px;
+    font-size:.84rem;
+  }
+  .lt-box.pass{
+    border-color:var(--ok-line);
+    background:var(--ok-bg);
+  }
+  .lt-box.has-issue{
+    border-color:var(--warn-line);
+    background:var(--warn-bg);
+  }
+  .lt-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .lt-title{
+    font-weight:700;
+    color:var(--primary);
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .lt-box.pass .lt-title{color:var(--ok)}
+  .lt-box.has-issue .lt-title{color:var(--warn)}
+  .lt-source-pill{
+    font-size:.72rem;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:5px;
+    background:#e8ecef;
+    color:var(--ink-soft);
+  }
+  .lt-box.pass .lt-source-pill{background:#d7efe2;color:var(--ok)}
+  .lt-box.has-issue .lt-source-pill{background:#f7e4bc;color:var(--warn)}
+  .lt-list{
+    margin:6px 0 0;
+    padding-left:18px;
+  }
+  .lt-list li{
+    margin:5px 0;
+    color:var(--ink-soft);
+  }
+  .lt-quote{
+    background:#f9dce2;
+    color:#9f1239;
+    padding:0 4px;
+    border-radius:3px;
+    font-weight:600;
+  }
+  .lt-sug{
+    background:#d7efe2;
+    color:#0f5c38;
+    padding:0 5px;
+    border-radius:3px;
+    font-weight:600;
+  }
+  .lt-meta{
+    margin-top:8px;
+    padding-top:7px;
+    border-top:1px solid rgba(24,29,36,.1);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    font-size:.77rem;
+    color:var(--muted);
+  }
+  .lt-links{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .lt-links a, .lt-dict-bar a{
+    color:var(--primary);
+    text-decoration:none;
+    font-weight:600;
+  }
+  .lt-links a:hover, .lt-dict-bar a:hover{text-decoration:underline}
+  .lt-checked-sentence{
+    margin:6px 0 8px;
+    padding:7px 10px;
+    border-radius:7px;
+    background:rgba(255,255,255,.85);
+    border:1px solid rgba(24,29,36,.1);
+    font-size:.82rem;
+    color:var(--ink);
+    word-break:break-word;
+  }
+  .lt-checked-sentence b{color:var(--ink-soft)}
+  .lt-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:8px;
+  }
+  .lt-dict-bar{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    font-size:.77rem;
+    color:var(--muted);
+  }
+  .lt-word-select{
+    font:inherit;
+    font-size:.77rem;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:6px;
+    border:1px solid var(--line-strong);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .lt-debug{
+    margin-top:7px;
+    font-size:.75rem;
+    color:var(--muted);
+  }
+  .lt-debug summary{
+    cursor:pointer;
+    font-weight:500;
+    user-select:none;
+  }
+  .lt-debug pre{
+    margin:6px 0 0;
+    padding:8px 10px;
+    border-radius:7px;
+    background:#1c2128;
+    color:#dde3ea;
+    overflow-x:auto;
+    font-size:.73rem;
+    line-height:1.45;
+  }
+
+  /* =========================================================
+     TAB 2: TRAP HUNTER (CLICKABLE TOKENS)
+     ========================================================= */
+  .trap-desc{
+    font-size:.87rem;
+    color:var(--ink-soft);
+    margin:6px 0 12px;
+  }
+  .token-stage{
+    background:var(--surface);
+    border:1px dashed var(--line-strong);
+    border-radius:10px;
+    padding:16px 14px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:7px;
+    margin:10px 0 14px;
+  }
+  .tok{
+    font:inherit;
+    font-size:1rem;
+    font-weight:500;
+    padding:6px 11px;
+    border-radius:7px;
+    border:1.5px solid var(--line-strong);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+    transition:.14s;
+    min-height:40px;
+  }
+  .tok:hover:not(:disabled){border-color:var(--primary)}
+  .tok.selected{
+    background:var(--primary-soft);
+    border-color:var(--primary);
+    color:var(--primary);
+    font-weight:600;
+  }
+  .tok.hit{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+  .tok.missed{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .tok.false-alarm{
+    background:var(--warn-bg);
+    border-color:var(--warn);
+    color:var(--warn);
+    text-decoration:line-through;
+  }
+  .tok-punct{
+    font-size:1.1rem;
+    font-weight:600;
+    color:var(--muted);
+    margin-left:-4px;
+    margin-right:2px;
+  }
+
+  /* =========================================================
+     TAB 3: FREE SENTENCE CHECK
+     ========================================================= */
+  .presets{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:10px 0 12px;
+  }
+  .preset-btn{
+    font:inherit;
+    font-size:.79rem;
+    padding:5px 10px;
+    border-radius:6px;
+    border:1px solid var(--line-strong);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:.14s;
+  }
+  .preset-btn:hover{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
+
+  /* =========================================================
+     TAB 4: VOICE CONVERSATION COACH
+     ========================================================= */
+  .ai-top-bar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:12px;
+  }
+  .ai-top-actions{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .btn.sm.key-ok{
+    background:var(--ok-bg);
+    border-color:var(--ok-line);
+    color:var(--ok);
+  }
+  .ai-key-drawer{
+    display:none;
+    background:var(--surface);
+    border:1px solid var(--line-strong);
+    border-radius:9px;
+    padding:12px;
+    margin-bottom:12px;
+    font-size:.83rem;
+  }
+  .ai-key-drawer.show{display:block;animation:fadeIn .15s ease}
+  .ai-key-row{
+    display:flex;
+    gap:7px;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+  .ai-key-row input{
+    flex:1;
+    min-width:190px;
+    padding:8px 11px;
+    font-size:.86rem;
+    border-radius:7px;
+  }
+  .scenario-pills{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .sc-btn{
+    font:inherit;
+    font-size:.8rem;
+    font-weight:500;
+    padding:5px 11px;
+    border-radius:7px;
+    border:1px solid var(--line-strong);
+    background:#fff;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:.15s;
+  }
+  .sc-btn:hover{border-color:var(--primary);color:var(--primary)}
+  .sc-btn.active{
+    background:var(--primary);
+    border-color:var(--primary);
+    color:#fff;
+    font-weight:600;
+  }
+
+  .chat-log{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px;
+    min-height:280px;
+    max-height:420px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .msg-row{
+    display:flex;
+    flex-direction:column;
+    max-width:92%;
+  }
+  .msg-row.ai{align-self:flex-start}
+  .msg-row.user{align-self:flex-end;align-items:flex-end}
+
+  .bubble{
+    padding:11px 14px;
+    border-radius:11px;
+    font-size:.92rem;
+    line-height:1.55;
+    word-break:break-word;
+  }
+  .msg-row.ai .bubble{
+    background:#fff;
+    border:1px solid var(--line);
+    border-bottom-left-radius:3px;
+    color:var(--ink);
+  }
+  .msg-row.user .bubble{
+    background:var(--primary);
+    color:#fff;
+    border-bottom-right-radius:3px;
+  }
+  .bubble-th{
+    font-size:.82rem;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .bubble-hint{
+    font-size:.8rem;
+    color:var(--primary-dark);
+    background:var(--primary-soft);
+    border-radius:6px;
+    padding:5px 9px;
+    margin-top:7px;
+  }
+  .bubble-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:8px;
+  }
+  .msg-row.user .bubble-actions .btn.sm{
+    background:rgba(255,255,255,.15);
+    border-color:rgba(255,255,255,.32);
+    color:#fff;
+  }
+  .msg-row.user .bubble-actions .btn.sm:hover{
+    background:rgba(255,255,255,.25);
+  }
+  .sample-badge{
+    display:inline-block;
+    font-size:.71rem;
+    font-weight:600;
+    background:rgba(255,255,255,.18);
+    color:#fff;
+    padding:1px 7px;
+    border-radius:4px;
+    margin-bottom:4px;
+  }
+
+  /* Accent analysis card */
+  .accent-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-left:3px solid var(--primary);
+    border-radius:9px;
+    padding:10px 12px;
+    margin-top:6px;
+    width:100%;
+    font-size:.83rem;
+    color:var(--ink);
+  }
+  .accent-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:6px;
+  }
+  .score-pill{
+    font-size:.75rem;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:5px;
+  }
+  .score-pill.hi{background:var(--ok-bg);color:var(--ok)}
+  .score-pill.mid{background:var(--warn-bg);color:var(--warn)}
+  .score-pill.lo{background:var(--bad-bg);color:var(--bad)}
+  .accent-tip-list{
+    margin:6px 0 0;
+    padding-left:16px;
+  }
+  .accent-tip-list li{margin:4px 0;color:var(--ink-soft)}
+  .accent-word{
+    font-weight:600;
+    color:var(--primary-dark);
+    background:var(--primary-soft);
+    padding:0 5px;
+    border-radius:4px;
+  }
+  .accent-grammar{
+    margin-top:7px;
+    padding-top:6px;
+    border-top:1px solid var(--line);
+    color:var(--bad);
+    font-size:.82rem;
+  }
+  .ai-lt-inline{
+    width:100%;
+    margin-top:6px;
+  }
+
+  .ai-system-msg{
+    align-self:center;
+    font-size:.8rem;
+    color:var(--muted);
+    background:#eceee9;
+    padding:6px 12px;
+    border-radius:7px;
+    text-align:center;
+    max-width:95%;
+  }
+  .ai-system-msg.warn{
+    background:var(--warn-bg);
+    color:var(--warn);
+    border:1px solid var(--warn-line);
+  }
+
+  .ai-controls{
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .mic-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .btn-mic{
+    flex:1;
+    min-width:210px;
+    font:inherit;
+    font-size:.9rem;
+    font-weight:600;
+    padding:11px 16px;
+    border-radius:9px;
+    border:1px solid var(--primary);
+    background:var(--primary);
+    color:#fff;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:background .15s, border-color .15s;
+    min-height:44px;
+  }
+  .btn-mic:hover:not(:disabled){background:var(--primary-dark);border-color:var(--primary-dark)}
+  .btn-mic:disabled{opacity:.6;cursor:not-allowed}
+  .btn-mic.recording{
+    background:var(--bad);
+    border-color:var(--bad);
+    box-shadow:0 0 0 0 rgba(190,30,58,.4);
+    animation:micPulse 1.4s infinite;
+  }
+  @keyframes micPulse{
+    0%{box-shadow:0 0 0 0 rgba(190,30,58,.4)}
+    70%{box-shadow:0 0 0 10px rgba(190,30,58,0)}
+    100%{box-shadow:0 0 0 0 rgba(190,30,58,0)}
+  }
+
+  .meter-box{
+    display:none;
+    align-items:center;
+    gap:8px;
+    background:var(--bad-bg);
+    border:1px solid var(--bad-line);
+    border-radius:8px;
+    padding:6px 11px;
+    font-size:.81rem;
+    color:var(--bad);
+    font-weight:600;
+  }
+  .meter-box.show{display:flex}
+  .meter-track{
+    width:72px;
+    height:7px;
+    background:#f3d2dc;
+    border-radius:99px;
+    overflow:hidden;
+  }
+  .meter-fill{
+    height:100%;
+    width:0%;
+    background:var(--bad);
+    border-radius:99px;
+    transition:width .06s linear;
+  }
+
+  .ai-text-row{
+    display:flex;
+    gap:8px;
+  }
+  .ai-text-row input{
+    flex:1;
+    padding:9px 12px;
+    font-size:.9rem;
+  }
+
+  .ai-footer-opts{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    font-size:.8rem;
+    color:var(--muted);
+  }
+  .ai-quick-btns{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:7px;
+  }
+  .ai-voice-status{
+    display:none;
+    align-items:center;
+    gap:6px;
+    font-size:.77rem;
+    font-weight:600;
+    color:var(--primary);
+    background:var(--primary-soft);
+    border:1px solid #cce0e6;
+    padding:4px 10px;
+    border-radius:6px;
+  }
+  .ai-voice-status.show{display:inline-flex}
+  .ai-stop-btn{
+    font:inherit;
+    font-size:.72rem;
+    font-weight:600;
+    border:none;
+    background:var(--primary);
+    color:#fff;
+    padding:2px 8px;
+    border-radius:5px;
+    cursor:pointer;
+  }
+  .ai-stop-btn:hover{background:var(--primary-dark)}
+
+  /* =========================================================
+     SIDEBAR: MASTERY MAP + VALIDATION PANEL
+     ========================================================= */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .stat{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:10px 8px;
+    text-align:center;
+  }
+  .stat b{display:block;font-size:1.2rem;color:var(--ink);line-height:1.25}
+  .stat small{color:var(--muted);font-size:.74rem}
+
+  .skill-row{margin:10px 0}
+  .skill-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    font-size:.82rem;
+    margin-bottom:4px;
+    gap:6px;
+  }
+  .skill-name{
+    font-weight:500;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .dot{
+    width:8px;
+    height:8px;
+    border-radius:2px;
+    display:inline-block;
+    flex-shrink:0;
+  }
+  .skill-nums{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:.76rem;
+    color:var(--muted);
+  }
+  .err-badge{
+    background:var(--bad-bg);
+    color:var(--bad);
+    border:1px solid var(--bad-line);
+    padding:0 6px;
+    border-radius:4px;
+    font-weight:600;
+    font-size:.71rem;
+  }
+  .track{
+    background:#ebede8;
+    border-radius:4px;
+    height:8px;
+    overflow:hidden;
+  }
+  .fill{
+    height:100%;
+    border-radius:4px;
+    transition:width .4s ease, background .3s;
+  }
+  .weak{
+    background:var(--bad-bg);
+    border:1px solid var(--bad-line);
+    border-radius:9px;
+    padding:10px 12px;
+    font-size:.83rem;
+    margin-top:14px;
+    color:#881337;
+  }
+
+  .verify-box{
+    margin-top:16px;
+    padding:13px;
+    border-radius:10px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    font-size:.81rem;
+    color:var(--ink-soft);
+  }
+  .verify-box b{color:var(--ink)}
+  .verify-box p{margin:4px 0 11px;line-height:1.55;color:var(--muted)}
+  .verify-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:7px;
+  }
+
+  /* =========================================================
+     MODALS
+     ========================================================= */
+  .info-btn{
+    font:inherit;
+    font-size:.71rem;
+    font-weight:600;
+    color:var(--primary);
+    background:var(--primary-soft);
+    border:1px solid #cfe0e5;
+    border-radius:5px;
+    padding:1px 7px;
+    cursor:pointer;
+    line-height:1.55;
+    white-space:nowrap;
+    transition:.15s;
+  }
+  .info-btn:hover{background:#dcecef;border-color:var(--primary)}
+
+  .modal-back{
+    position:fixed;
+    inset:0;
+    background:rgba(17,24,39,.52);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    z-index:200;
+  }
+  .modal-back.show{display:flex;animation:fadeIn .15s ease}
+  .modal{
+    background:#fff;
+    border-radius:12px;
+    max-width:600px;
+    width:100%;
+    max-height:90vh;
+    overflow:auto;
+    box-shadow:0 20px 50px rgba(15,23,42,.28);
+    border-top:4px solid var(--c,#174c5b);
+  }
+  .modal.wide{max-width:780px}
+  .modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:16px 20px 12px;
+    position:sticky;
+    top:0;
+    background:#fff;
+    z-index:3;
+    border-bottom:1px solid var(--line);
+  }
+  .modal-head h3{margin:0;font-size:1.05rem;font-weight:700}
+  .modal-x{
+    font:inherit;
+    border:1px solid var(--line-strong);
+    background:#fff;
+    color:var(--muted);
+    width:32px;
+    height:32px;
+    border-radius:7px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .modal-x:hover{border-color:var(--ink);color:var(--ink)}
+  .modal-body{padding:12px 20px 22px}
+  .m-sec{margin-top:15px}
+  .m-sec h4{margin:0 0 5px;font-size:.88rem;font-weight:700;color:var(--c,#174c5b)}
+  .m-sec p{margin:0;font-size:.9rem;color:var(--ink-soft)}
+  .m-term{
+    display:flex;
+    gap:8px;
+    font-size:.86rem;
+    padding:6px 0;
+    border-bottom:1px solid var(--line);
+    color:var(--ink-soft);
+  }
+  .m-term:last-child{border-bottom:none}
+  .m-term b{min-width:150px;max-width:150px;color:var(--ink)}
+  .m-ex{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 13px;
+    margin-top:8px;
+    font-size:.89rem;
+  }
+  .m-ex .bad{color:var(--bad)}
+  .m-ex .good{color:var(--ok);font-weight:600}
+  .m-ex small{display:block;color:var(--muted);margin-top:2px}
+  .m-note{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 13px;
+    font-size:.87rem;
+    color:var(--ink-soft);
+  }
+  .m-tip{
+    background:var(--warn-bg);
+    border:1px solid var(--warn-line);
+    border-radius:8px;
+    padding:9px 13px;
+    font-size:.88rem;
+    color:var(--warn);
+  }
+  .m-auth{
+    background:var(--ok-bg);
+    border:1px solid var(--ok-line);
+    border-radius:8px;
+    padding:10px 13px;
+    font-size:.84rem;
+    color:#14532d;
+  }
+  .m-auth .lt-links{margin-top:7px}
+
+  /* Validation & Audit Modal Sub-tabs */
+  .audit-tabs{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:6px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    padding:4px;
+    border-radius:9px;
+    margin-bottom:14px;
+  }
+  .audit-tab{
+    font:inherit;
+    font-size:.8rem;
+    font-weight:600;
+    padding:8px 6px;
+    border:none;
+    border-radius:6px;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    transition:.15s;
+  }
+  .audit-tab.active{
+    background:#fff;
+    color:var(--primary);
+    box-shadow:0 1px 3px rgba(15,23,42,.08);
+  }
+  .audit-summary{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin:10px 0 12px;
+  }
+  .audit-stat{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:10px 8px;
+    text-align:center;
+  }
+  .audit-stat b{display:block;font-size:1.12rem;color:var(--ink)}
+  .audit-stat.ok b{color:var(--ok)}
+  .audit-stat.warn b{color:var(--warn)}
+  .audit-stat small{font-size:.73rem;color:var(--muted)}
+  .audit-list{
+    max-height:330px;
+    overflow-y:auto;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:#fff;
+  }
+  .audit-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    padding:9px 12px;
+    border-bottom:1px solid var(--line);
+    font-size:.83rem;
+  }
+  .audit-row:last-child{border-bottom:none}
+  .audit-badge{
+    flex-shrink:0;
+    font-size:.72rem;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:5px;
+    white-space:nowrap;
+  }
+  .audit-badge.ok{background:var(--ok-bg);color:var(--ok)}
+  .audit-badge.warn{background:var(--warn-bg);color:var(--warn)}
+  .audit-badge.bad{background:var(--bad-bg);color:var(--bad)}
+  .audit-badge.info{background:var(--primary-soft);color:var(--primary)}
+
+  .source-table-wrap{
+    max-height:360px;
+    overflow:auto;
+    border:1px solid var(--line);
+    border-radius:9px;
+  }
+  .source-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:.79rem;
+    background:#fff;
+  }
+  .source-table th{
+    position:sticky;
+    top:0;
+    background:var(--surface);
+    color:var(--ink);
+    text-align:left;
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+    font-weight:600;
+  }
+  .source-table td{
+    padding:7px 10px;
+    border-bottom:1px solid #eef0ec;
+    vertical-align:top;
+  }
+  .source-table tr:last-child td{border-bottom:none}
+
+  .audit-note{
+    margin-top:10px;
+    font-size:.79rem;
+    color:var(--muted);
+    background:var(--surface);
+    border-radius:8px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    line-height:1.55;
+  }
+
+  /* Toast notification */
+  .toast{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:#1f2937;
+    color:#fff;
+    padding:10px 15px;
+    border-radius:8px;
+    font-size:.84rem;
+    font-weight:500;
+    box-shadow:0 8px 24px rgba(15,23,42,.22);
+    opacity:0;
+    transform:translateY(10px);
+    pointer-events:none;
+    transition:.2s;
+    z-index:250;
+  }
+  .toast.show{opacity:1;transform:translateY(0)}
+
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr;margin-top:14px}
+    .prompt{font-size:1.25rem}
+    .filter-select{width:100%}
+  }
+  @media (max-width:560px){
+    .tabs{display:grid;grid-template-columns:repeat(2,1fr);border-bottom:none;gap:6px}
+    .tab-btn{border:1px solid var(--line);border-radius:8px;margin-bottom:0;background:var(--surface)}
+    .tab-btn.active{background:var(--primary-soft);border-color:var(--primary)}
+    .m-term{flex-direction:column;gap:0}
+    .m-term b{min-width:0;max-width:none}
+    .audit-summary{grid-template-columns:1fr}
+    .audit-tabs{grid-template-columns:1fr}
+    .verify-actions{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+  <!-- CLEAN TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">TH→EN</div>
+        <div>
+          <h1>Thai→EN Coach</h1>
+          <p>ระบบฝึกแต่งประโยคและวิเคราะห์จุดอ่อนภาษาอังกฤษสำหรับผู้เรียนไทย</p>
+        </div>
+      </div>
+      <button class="topbar-action" id="btnHeaderAudit" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        ตรวจสอบมาตรฐานคลังเฉลย
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE + SIDEBAR -->
+  <main class="wrap">
+    <!-- LEFT: 4-MODE INTERACTIVE WORKSPACE -->
+    <section class="card">
+      <nav class="tabs" role="tablist" aria-label="โหมดการฝึก">
+        <button class="tab-btn active" data-tab="coach" role="tab" aria-selected="true">ฝึกแปลประโยค</button>
+        <button class="tab-btn" data-tab="trap" role="tab" aria-selected="false">จับผิด Thai-glish</button>
+        <button class="tab-btn" data-tab="xray" role="tab" aria-selected="false">ตรวจประโยคอิสระ</button>
+        <button class="tab-btn" data-tab="ai" role="tab" aria-selected="false">ฝึกสนทนาด้วยเสียง</button>
+      </nav>
+
+      <!-- TAB 1: GUIDED COACH (36 EXERCISES) -->
+      <div class="tab-panel active" id="panel-coach">
+        <div class="filter-bar">
+          <label for="catFilter">หมวดแบบฝึกหัด</label>
+          <select id="catFilter" class="filter-select"></select>
+        </div>
+
+        <div class="meta">
+          <span id="progress">ข้อ 1 / 36</span>
+          <div class="meta-badges" id="coachBadges"></div>
+        </div>
+        <div id="note"></div>
+        <h2 class="prompt" id="prompt"></h2>
+
+        <div>
+          <input type="text" id="answer" placeholder="พิมพ์ประโยคภาษาอังกฤษ หรือเลือกคำจากด้านล่าง..." autocomplete="off">
+        </div>
+
+        <div class="bank-head">
+          <span class="bank-label">คลังคำช่วยพิมพ์ (มีคำตัวลวงแบบไทยปนอยู่)</span>
+          <div class="bank-tools">
+            <button class="tool-btn" id="btnBackspace" type="button">ลบคำล่าสุด</button>
+            <button class="tool-btn" id="btnClear" type="button">ล้างคำตอบ</button>
+          </div>
+        </div>
+        <div id="bank" class="bank"></div>
+
+        <div class="btns">
+          <button class="btn primary" id="btnCheck" type="button">ตรวจคำตอบ</button>
+          <button class="btn" id="btnWrong" type="button">ลองใส่ตัวอย่างที่ผิด</button>
+          <button class="btn ghost" id="btnReveal" type="button">ดูเฉลย</button>
+          <button class="btn ghost" id="btnNext" type="button">ข้อถัดไป →</button>
+        </div>
+        <div id="result" class="result-area"></div>
+      </div>
+
+      <!-- TAB 2: TRAP HUNTER -->
+      <div class="tab-panel" id="panel-trap">
+        <div class="meta">
+          <span id="trapProgress">ด่านที่ 1 / 10</span>
+          <span class="mini-badge">ฝึกจับผิดโครงสร้าง</span>
+        </div>
+        <p class="trap-desc">ประโยคด้านล่างมีจุดที่ผิดจากการแปลตรงตัวจากภาษาไทย — คลิกเลือกคำที่คิดว่าผิด แล้วกดตรวจ</p>
+        <div id="trapStage" class="token-stage"></div>
+        <div class="btns">
+          <button class="btn primary" id="btnTrapCheck" type="button">ตรวจจุดผิด</button>
+          <button class="btn ghost" id="btnTrapClear" type="button">ล้างที่เลือก</button>
+          <button class="btn ghost" id="btnTrapNext" type="button">ประโยคถัดไป →</button>
+        </div>
+        <div id="trapResult" class="result-area"></div>
+      </div>
+
+      <!-- TAB 3: FREE SENTENCE CHECK -->
+      <div class="tab-panel" id="panel-xray">
+        <div class="meta">
+          <span>พิมพ์หรือวางประโยคภาษาอังกฤษเพื่อวิเคราะห์โครงสร้างแบบไทยและตรวจไวยากรณ์สากล</span>
+          <span class="mini-badge">ตรวจ 2 ชั้น</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" data-preset="Yesterday I go to the mall and buy new phone.">ตัวอย่าง 1: อดีต + คำนำหน้านาม</button>
+          <button class="preset-btn" data-preset="Because I very hungry, so I want to eat two apple.">ตัวอย่าง 2: คำซ้อน + be + พหูพจน์</button>
+          <button class="preset-btn" data-preset="My roommate listen music and play phone before sleep.">ตัวอย่าง 3: บุพบท + แปลตรงตัว</button>
+          <button class="preset-btn" data-preset="I am agree that we should discuss about 3 project and open the air.">ตัวอย่าง 4: รวม 4 หมวด</button>
+        </div>
+        <textarea id="xrayInput" placeholder="พิมพ์ประโยคภาษาอังกฤษที่ต้องการตรวจสอบ เช่น Yesterday I very like to go to home and close the light."></textarea>
+        <div class="btns">
+          <button class="btn primary" id="btnXrayRun" type="button">วิเคราะห์ประโยค + ตรวจ API สากล</button>
+          <button class="btn ghost" id="btnXrayClear" type="button">ล้างข้อความ</button>
+        </div>
+        <div id="xrayResult" class="result-area"></div>
+      </div>
+
+      <!-- TAB 4: VOICE CONVERSATION COACH -->
+      <div class="tab-panel" id="panel-ai">
+        <div class="ai-top-bar">
+          <div class="scenario-pills" id="scenarioPills">
+            <button class="sc-btn active" data-sc="cafe" type="button">สั่งกาแฟ</button>
+            <button class="sc-btn" data-sc="interview" type="button">สัมภาษณ์ฝึกงาน</button>
+            <button class="sc-btn" data-sc="group" type="button">คุยงานกลุ่ม</button>
+            <button class="sc-btn" data-sc="free" type="button">สนทนาทั่วไป</button>
+          </div>
+          <div class="ai-top-actions">
+            <button class="btn sm ghost" id="btnAiKeyToggle" type="button">ตั้งค่า API Key</button>
+            <button class="btn sm ghost" id="btnAiReset" type="button">เริ่มใหม่</button>
+          </div>
+        </div>
+
+        <div class="ai-key-drawer" id="aiKeyDrawer">
+          <div><b>ตั้งค่า Gemini API Key</b></div>
+          <div style="color:var(--muted);margin-top:2px">ระบุ API Key จาก Google AI Studio (ขึ้นต้นด้วย <code>AIza...</code>) เพื่อใช้งานโหมดสนทนาและวิเคราะห์เสียงพูด</div>
+          <div class="ai-key-row">
+            <input type="password" id="aiKeyInput" placeholder="วาง Gemini API Key ที่นี่ (AIza...)" autocomplete="off">
+            <button class="btn sm primary" id="btnAiKeySave" type="button">บันทึกคีย์</button>
+            <button class="btn sm ghost" id="btnAiKeyClear" type="button">ล้างคีย์</button>
+          </div>
+        </div>
+
+        <div class="chat-log" id="aiChatLog"></div>
+
+        <div class="ai-controls">
+          <div class="mic-row">
+            <button class="btn-mic" id="btnAiMic" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <span>กดพูดภาษาอังกฤษ (วิเคราะห์สำเนียงและไวยากรณ์)</span>
+            </button>
+            <div class="meter-box" id="micMeterBox">
+              <span id="micTimer">00:00</span>
+              <div class="meter-track"><div class="meter-fill" id="micMeterFill"></div></div>
+            </div>
+          </div>
+
+          <div class="ai-text-row">
+            <input type="text" id="aiTextInput" placeholder="หรือพิมพ์ภาษาอังกฤษตอบแทน..." autocomplete="off">
+            <button class="btn primary" id="btnAiSend" type="button">ส่ง</button>
+          </div>
+
+          <div class="ai-footer-opts">
+            <div class="ai-quick-btns">
+              <button class="btn sm" id="btnAiPrompt" type="button">ช่วยสร้างคำตอบและคุยต่อ</button>
+              <button class="btn sm ghost" id="btnAiSpeakLast" type="button">ฟังเสียงล่าสุด</button>
+            </div>
+            <span class="ai-voice-status" id="aiVoiceStatus"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: MASTERY MAP + VALIDATION PANEL -->
+    <aside class="card">
+      <h3>แผนที่ความเชี่ยวชาญและจุดอ่อน</h3>
+      <div class="stats">
+        <div class="stat"><b id="sAttempts">0</b><small>ตอบแล้ว</small></div>
+        <div class="stat"><b id="sAcc">-</b><small>แม่นยำ</small></div>
+        <div class="stat"><b id="sMastery">-</b><small>เชี่ยวชาญรวม</small></div>
+      </div>
+
+      <div id="map"></div>
+      <div id="weak"></div>
+
+      <div class="btns">
+        <button class="btn primary" id="btnWeak" type="button" style="flex:1">ฝึกจุดอ่อนของฉัน</button>
+        <button class="btn" id="btnDemoData" type="button">ข้อมูลตัวอย่าง</button>
+        <button class="btn ghost" id="btnReset" type="button">รีเซ็ต</button>
+      </div>
+
+      <!-- DUAL-LAYER VALIDATION PANEL -->
+      <div class="verify-box">
+        <div><b>การตรวจสอบความถูกต้องทางภาษา 2 ชั้น</b></div>
+        <p>
+          <b>ชั้นที่ 1:</b> ตรวจจับโครงสร้างภาษาไทย 9 หมวด<br>
+          <b>ชั้นที่ 2:</b> ตรวจยืนยันไวยากรณ์สากลผ่าน <b>LanguageTool API (en-US)</b> และเทียบคลัง Oxford / Cambridge / Google Ngram
+        </p>
+        <div class="verify-actions">
+          <button class="btn sm ok-btn" id="btnOpenAudit" type="button">ตรวจคลังเฉลย 46 ข้อ</button>
+          <button class="btn sm" id="btnOpenSources" type="button">ตารางแหล่งอ้างอิง</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- MODAL 1: EXPLANATION FOR EACH L1 CATEGORY -->
+  <div class="modal-back" id="infoBack" aria-hidden="true">
+    <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <div class="modal-head">
+        <h3 id="infoTitle"></h3>
+        <button class="modal-x" id="infoClose" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body" id="infoBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LINGUISTIC VALIDATION & SOURCE MAPPING HUB -->
+  <div class="modal-back" id="auditBack" aria-hidden="true">
+    <div class="modal wide" id="auditModal" role="dialog" aria-modal="true" aria-labelledby="auditTitle" style="--c:#174c5b">
+      <div class="modal-head">
+        <h3 id="auditTitle">ตรวจสอบมาตรฐานทางภาษาและแหล่งอ้างอิง</h3>
+        <button class="modal-x" id="auditClose" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="audit-tabs" role="tablist">
+          <button class="audit-tab active" data-atab="live" type="button">ตรวจคลังเฉลย 46 ข้อ (Live API)</button>
+          <button class="audit-tab" data-atab="contrast" type="button">ทดสอบเทียบประโยคผิด 36 ข้อ</button>
+          <button class="audit-tab" data-atab="sources" type="button">ตารางอ้างอิงและส่งออกข้อมูล</button>
+        </div>
+        <div id="auditBody"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// SECTION 1: TAXONOMY, AUTHORITATIVE SOURCES & 36 EXERCISES (9 CATEGORIES × 4)
+// ============================================================================
+
+const TYPES = {
+  tense: {
+    label: 'กาล (Tense)',
+    color: '#e11d48',
+    cefr: 'A1–A2',
+    source: 'Cambridge English Grammar Profile (Past Simple)',
+    academic: 'ThaiLIS L1 Error Analysis — Tense Inflection Omission',
+    ngram: ['yesterday I went', 'yesterday I go'],
+    thai: 'ภาษาไทยไม่ผันคำกริยาตามเวลา คำว่า “ไป/กิน/ส่ง” ใช้รูปเดิมทั้งอดีตและปัจจุบัน แค่เติมคำบอกเวลา',
+    eng: 'ภาษาอังกฤษต้องผันกริยาเป็นช่อง 2 (Past Simple) เมื่อมีคำบอกอดีต เช่น go → went, study → studied'
+  },
+  sva: {
+    label: 'กริยาตามประธาน (-s)',
+    color: '#059669',
+    cefr: 'A1–A2',
+    source: 'Cambridge English Grammar Profile (3rd Person Singular)',
+    academic: 'ThaiLIS L1 Error Analysis — Subject-Verb Agreement',
+    ngram: ['my father works', 'my father work'],
+    thai: 'ภาษาไทยไม่เปลี่ยนรูปกริยาตามประธาน “ฉันทำงาน” กับ “พ่อทำงาน” ใช้คำว่า “ทำงาน” เหมือนกัน',
+    eng: 'ประธานเอกพจน์บุรุษที่ 3 (he/she/it/my father) ในปัจจุบันต้องเติม -s/-es (works, watches) และใช้ doesn’t'
+  },
+  order: {
+    label: 'ลำดับคำ (Word Order)',
+    color: '#d97706',
+    cefr: 'A2',
+    source: 'Cambridge Dictionary Grammar (very / very much / really)',
+    academic: 'ThaiLIS L1 Error Analysis — Adverb Placement Transfer',
+    ngram: ['really like', 'very like'],
+    thai: 'ไทยวาง “มาก” ขยายหลังกริยาหรือแปลตรงตัวเป็น very + กริยา เช่น “ชอบมาก” → very like',
+    eng: 'very ไม่ขยายกริยาตรง ๆ ต้องวางกรรมก่อนแล้วต่อด้วย very much (like coffee very much) หรือใช้ really like'
+  },
+  plural: {
+    label: 'พหูพจน์ (Plural -s)',
+    color: '#0891b2',
+    cefr: 'A1',
+    source: 'Oxford Learner’s Dictionary (Countable Nouns & Plurals)',
+    academic: 'ThaiLIS L1 Error Analysis — Plural Morpheme Omission',
+    ngram: ['two dogs', 'two dog'],
+    thai: 'ภาษาไทยไม่เติมรูปพหูพจน์ที่คำนาม “หมาสองตัว” หรือ “3 โปรเจกต์” ใช้คำนามรูปเดิมและใช้ลักษณนามแทน',
+    eng: 'คำนามนับได้ที่มีจำนวนมากกว่า 1 (รวมถึงหลังตัวเลข 2, 3, many, several) ต้องเติม -s/-es เสมอ'
+  },
+  article: {
+    label: 'คำนำหน้านาม (a/an/the)',
+    color: '#7c3aed',
+    cefr: 'A1–A2',
+    source: 'Oxford Learner’s Dictionary & Cambridge EGP (Determiners)',
+    academic: 'ThaiLIS L1 Error Analysis — Zero-Article L1 Transfer',
+    ngram: ['buy a new car', 'buy new car'],
+    thai: 'ภาษาไทยไม่มีคำนำหน้านาม “ซื้อรถใหม่” หรือ “กินแอปเปิล” พูดต่อท้ายกริยาได้เลย',
+    eng: 'คำนามนับได้เอกพจน์ในภาษาอังกฤษต้องมี a/an/the หรือคำแสดงความเป็นเจ้าของนำหน้า เช่น buy a new car'
+  },
+  beverb: {
+    label: 'กริยา be (am/is/are)',
+    color: '#db2777',
+    cefr: 'A1–A2',
+    source: 'Cambridge English Grammar Profile (Copula be & Stative Verbs)',
+    academic: 'ThaiLIS L1 Error Analysis — Copula Omission & Over-insertion',
+    ngram: ['I agree with', 'I am agree with'],
+    thai: 'ไทยใช้คำคุณศัพท์เป็นกริยาได้เลย (“ฉันหิว”, “ข้อสอบยาก”) และบางครั้งเผลอใส่ be เกินกับกริยาอย่าง agree',
+    eng: 'หน้าคำคุณศัพท์ต้องมี verb to be (I am hungry, The exam is difficult) แต่ agree เป็นกริยาแท้ ไม่ต้องมี be'
+  },
+  prep: {
+    label: 'บุพบท (Preposition)',
+    color: '#2563eb',
+    cefr: 'A2–B1',
+    source: 'Oxford Learner’s Dictionary (Verb + Preposition Patterns)',
+    academic: 'ThaiLIS L1 Error Analysis — Direct Preposition Translation',
+    ngram: ['go home', 'go to home'],
+    thai: 'ไทยพูด “ไปที่บ้าน”, “คุยเกี่ยวกับ”, “ฟังเพลง” จึงมักแปลตรงเป็น go to home, discuss about หรือลืม to หลัง listen',
+    eng: 'home ใช้คู่กับ go ได้เลยไม่ต้องมี to (go home), discuss ไม่ต้องมี about และ listen ต้องมี to (listen to music)'
+  },
+  redundancy: {
+    label: 'คำซ้อนแบบไทย',
+    color: '#9333ea',
+    cefr: 'A2–B1',
+    source: 'Cambridge Grammar (Subordinating vs Coordinating Conjunctions)',
+    academic: 'ThaiLIS L1 Error Analysis — Paired Conjunction Transfer',
+    ngram: ['repeat that', 'repeat again'],
+    thai: 'ไทยนิยมใช้คำเชื่อมเป็นคู่ “เพราะ...จึง...”, “ถึงแม้...แต่...” หรือซ้อนความหมายอย่าง “สามารถ...ได้” (can able to)',
+    eng: 'อังกฤษเลือกใช้คำเชื่อมเพียงตัวเดียว (Because หรือ so, Although หรือ but) และไม่ซ้อน can กับ able to'
+  },
+  collocation: {
+    label: 'แปลตรงตัวแบบไทย',
+    color: '#ea580c',
+    cefr: 'A2–B1',
+    source: 'Oxford Collocations Dictionary (Natural Verb-Noun Collocations)',
+    academic: 'ThaiLIS L1 Error Analysis — Lexical Calque / Direct Translation',
+    ngram: ['turn on the light', 'open the light'],
+    thai: 'ไทยใช้ “เปิดไฟ/ปิดแอร์”, “กินยา”, “เล่นมือถือ” ซึ่งหากแปลตรงตัวเป็น open/close, eat, play จะผิดธรรมชาติ',
+    eng: 'เครื่องใช้ไฟฟ้าใช้ turn on/turn off, ยาใช้ take medicine และมือถือ/อินเทอร์เน็ตใช้ use your phone / surf the internet'
+  }
+};
+const TYPE_KEYS = Object.keys(TYPES);
+
+const EX = [
+  // --- 1. TENSE (4) ---
+  {
+    id:'ex01', level:1, cefr:'A1', tags:['tense'],
+    th:'เมื่อวานฉันไปตลาดกับเพื่อน',
+    answers:['Yesterday I went to the market with my friend.','I went to the market with my friend yesterday.','Yesterday I went to the market with a friend.'],
+    wrong:'Yesterday I go to the market with my friend.',
+    bank:['Yesterday','I','go','went','to','the','market','with','my','friend']
+  },
+  {
+    id:'ex02', level:1, cefr:'A2', tags:['tense'],
+    th:'เมื่อคืนฉันอ่านหนังสือสอบจนดึก',
+    answers:['Last night I studied for the exam until late.','I studied for the exam until late last night.','Last night I studied late for the exam.'],
+    wrong:'Last night I study for the exam until late.',
+    bank:['Last night','I','study','studied','for','the','exam','until','late']
+  },
+  {
+    id:'ex03', level:2, cefr:'A2', tags:['tense','plural'],
+    th:'เมื่อวานเขากินข้าวกับเพื่อนสามคน',
+    answers:['Yesterday he ate with three friends.','He ate with three friends yesterday.','Yesterday he ate rice with three friends.','Yesterday he had dinner with three friends.'],
+    wrong:'Yesterday he eat with three friend.',
+    bank:['Yesterday','he','eat','ate','with','three','friend','friends']
+  },
+  {
+    id:'ex04', level:2, cefr:'B1', tags:['tense'],
+    th:'สัปดาห์ที่แล้วฉันส่งรายงานให้อาจารย์',
+    answers:['Last week I submitted the report to the teacher.','I submitted the report to the teacher last week.','Last week I sent the report to the teacher.','I sent the report to the teacher last week.'],
+    wrong:'Last week I submit the report to the teacher.',
+    bank:['Last week','I','submit','submitted','the','report','to','teacher']
+  },
+
+  // --- 2. SVA (4) ---
+  {
+    id:'ex05', level:1, cefr:'A1', tags:['sva'],
+    th:'พ่อของฉันทำงานทุกวัน',
+    answers:['My father works every day.','My dad works every day.'],
+    wrong:'My father work every day.',
+    bank:['My','father','work','works','every','day']
+  },
+  {
+    id:'ex06', level:1, cefr:'A1', tags:['sva'],
+    th:'รูมเมทของฉันดูหนังทุกคืน',
+    answers:['My roommate watches movies every night.','My roommate watches a movie every night.'],
+    wrong:'My roommate watch movies every night.',
+    bank:['My','roommate','watch','watches','movies','every','night']
+  },
+  {
+    id:'ex07', level:2, cefr:'A2', tags:['sva'],
+    th:'เขาไม่ชอบตื่นเช้า',
+    answers:["He doesn't like waking up early.","He doesn't like to wake up early.","He does not like waking up early."],
+    wrong:"He don't like waking up early.",
+    bank:['He',"don't","doesn't",'like','waking','up','early']
+  },
+  {
+    id:'ex08', level:1, cefr:'A2', tags:['sva'],
+    th:'อาจารย์ของฉันสอนวิชาเขียนโปรแกรม',
+    answers:['My professor teaches programming.','My teacher teaches programming.'],
+    wrong:'My professor teach programming.',
+    bank:['My','professor','teach','teaches','programming']
+  },
+
+  // --- 3. WORD ORDER (4) ---
+  {
+    id:'ex09', level:1, cefr:'A1', tags:['order'],
+    th:'ฉันชอบกาแฟเย็นมาก',
+    answers:['I like iced coffee very much.','I really like iced coffee.','I like iced coffee a lot.'],
+    wrong:'I very like iced coffee.',
+    bank:['I','like','very','much','really','iced','coffee']
+  },
+  {
+    id:'ex10', level:2, cefr:'A2', tags:['order'],
+    th:'ฉันชอบดนตรีมาก',
+    answers:['I like music very much.','I really like music.','I like music a lot.'],
+    wrong:'I like very much music.',
+    bank:['I','like','music','very','much','really']
+  },
+  {
+    id:'ex11', level:1, cefr:'A2', tags:['order'],
+    th:'ฉันคิดถึงบ้านมาก',
+    answers:['I miss home very much.','I really miss home.','I miss my home very much.'],
+    wrong:'I very miss home.',
+    bank:['I','miss','very','much','really','home']
+  },
+  {
+    id:'ex12', level:2, cefr:'A2', tags:['order'],
+    th:'ฉันสนุกกับวิชานี้มาก',
+    answers:['I enjoy this class very much.','I really enjoy this class.','I enjoy this subject very much.'],
+    wrong:'I very enjoy this class.',
+    bank:['I','enjoy','very','much','really','this','class']
+  },
+
+  // --- 4. PLURAL (4) ---
+  {
+    id:'ex13', level:1, cefr:'A1', tags:['plural'],
+    th:'เธอมีหมาสองตัว',
+    answers:['She has two dogs.','She has 2 dogs.'],
+    wrong:'She has two dog.',
+    bank:['She','has','two','dog','dogs']
+  },
+  {
+    id:'ex14', level:2, cefr:'A2', tags:['plural'],
+    th:'เทอมนี้ฉันมี 3 โปรเจกต์',
+    answers:['I have 3 projects this semester.','I have three projects this semester.','This semester I have 3 projects.','This semester I have three projects.'],
+    wrong:'I have 3 project this semester.',
+    bank:['I','have','3','project','projects','this','semester']
+  },
+  {
+    id:'ex15', level:1, cefr:'A1', tags:['plural'],
+    th:'วันนี้ฉันมีเรียนสี่คาบ',
+    answers:['I have four classes today.','Today I have four classes.','I have 4 classes today.'],
+    wrong:'I have four class today.',
+    bank:['I','have','four','class','classes','today']
+  },
+  {
+    id:'ex16', level:2, cefr:'A2', tags:['plural'],
+    th:'ฉันอ่านหนังสือหลายเล่มเพื่อสอบ',
+    answers:['I read many books for the exam.','I read several books for the exam.'],
+    wrong:'I read many book for the exam.',
+    bank:['I','read','many','book','books','for','the','exam']
+  },
+
+  // --- 5. ARTICLE (4) ---
+  {
+    id:'ex17', level:1, cefr:'A1', tags:['article'],
+    th:'ฉันอยากซื้อรถใหม่',
+    answers:['I want to buy a new car.','I would like to buy a new car.'],
+    wrong:'I want to buy new car.',
+    bank:['I','want','to','buy','a','an','new','car']
+  },
+  {
+    id:'ex18', level:1, cefr:'A1', tags:['article'],
+    th:'ฉันต้องซื้อโน้ตบุ๊ก',
+    answers:['I need to buy a laptop.','I have to buy a laptop.'],
+    wrong:'I need to buy laptop.',
+    bank:['I','need','to','buy','a','the','laptop']
+  },
+  {
+    id:'ex19', level:2, cefr:'A1', tags:['article'],
+    th:'เขากินแอปเปิลทุกเช้า',
+    answers:['He eats an apple every morning.'],
+    wrong:'He eats apple every morning.',
+    bank:['He','eats','a','an','apple','every','morning']
+  },
+  {
+    id:'ex20', level:2, cefr:'A2', tags:['article'],
+    th:'ฉันพกร่มมาทุกวัน',
+    answers:['I bring an umbrella every day.','I carry an umbrella every day.'],
+    wrong:'I bring umbrella every day.',
+    bank:['I','bring','a','an','umbrella','every','day']
+  },
+
+  // --- 6. BE-VERB (4) ---
+  {
+    id:'ex21', level:1, cefr:'A1', tags:['beverb'],
+    th:'ฉันหิวมาก',
+    answers:['I am very hungry.',"I'm very hungry.",'I am so hungry.',"I'm so hungry.",'I am really hungry.',"I'm really hungry."],
+    wrong:'I very hungry.',
+    bank:['I','am','is','very','hungry']
+  },
+  {
+    id:'ex22', level:1, cefr:'A1', tags:['beverb'],
+    th:'ข้อสอบยากมาก',
+    answers:['The exam is very difficult.','The exam is very hard.','The test is very difficult.','The test is very hard.'],
+    wrong:'The exam very difficult.',
+    bank:['The','exam','is','are','very','difficult']
+  },
+  {
+    id:'ex23', level:2, cefr:'A2', tags:['beverb'],
+    th:'ฉันเห็นด้วยกับไอเดียของคุณ',
+    answers:['I agree with your idea.'],
+    wrong:'I am agree with your idea.',
+    bank:['I','am','agree','with','your','idea']
+  },
+  {
+    id:'ex24', level:1, cefr:'A1', tags:['beverb'],
+    th:'หอพักของฉันใกล้มาก',
+    answers:['My dorm is very close.','My dorm is very near.'],
+    wrong:'My dorm very close.',
+    bank:['My','dorm','is','are','very','close']
+  },
+
+  // --- 7. PREPOSITION (4) ---
+  {
+    id:'ex25', level:1, cefr:'A1', tags:['prep'],
+    th:'วันนี้ฉันอยากกลับบ้าน',
+    answers:['I want to go home today.','Today I want to go home.','I want to go back home today.'],
+    wrong:'I want to go to home today.',
+    bank:['I','want','to','go','home','today']
+  },
+  {
+    id:'ex26', level:2, cefr:'B1', tags:['prep'],
+    th:'เรามาคุยเรื่องโปรเจกต์กันเถอะ',
+    answers:["Let's discuss the project.",'Let us discuss the project.'],
+    wrong:"Let's discuss about the project.",
+    bank:["Let's",'discuss','about','the','project']
+  },
+  {
+    id:'ex27', level:1, cefr:'A1', tags:['prep'],
+    th:'ฉันฟังเพลงทุกวัน',
+    answers:['I listen to music every day.'],
+    wrong:'I listen music every day.',
+    bank:['I','listen','to','music','every','day']
+  },
+  {
+    id:'ex28', level:2, cefr:'B1', tags:['prep'],
+    th:'พี่สาวของฉันแต่งงานกับหมอ',
+    answers:['My sister married a doctor.','My sister is married to a doctor.'],
+    wrong:'My sister married with a doctor.',
+    bank:['My','sister','married','with','a','doctor']
+  },
+
+  // --- 8. REDUNDANCY (4) ---
+  {
+    id:'ex29', level:2, cefr:'A2', tags:['redundancy'],
+    th:'เพราะฉันง่วง ฉันจึงไปนอน',
+    answers:['Because I am sleepy, I go to bed.','I am sleepy, so I go to bed.','Because I am sleepy, I will go to bed.'],
+    wrong:'Because I am sleepy, so I go to bed.',
+    bank:['Because','I','am','sleepy,','so','go','to','bed']
+  },
+  {
+    id:'ex30', level:2, cefr:'A2', tags:['redundancy'],
+    th:'ฉันสามารถพูดภาษาอังกฤษได้',
+    answers:['I can speak English.','I am able to speak English.'],
+    wrong:'I can able to speak English.',
+    bank:['I','can','am','able','to','speak','English']
+  },
+  {
+    id:'ex31', level:2, cefr:'B1', tags:['redundancy'],
+    th:'ถึงแม้ฝนจะตก แต่เราก็ไปเรียน',
+    answers:['Although it rained, we went to class.','It rained, but we went to class.','Although it is raining, we go to class.'],
+    wrong:'Although it rained, but we went to class.',
+    bank:['Although','it','rained,','but','we','went','to','class']
+  },
+  {
+    id:'ex32', level:2, cefr:'A2', tags:['redundancy'],
+    th:'ช่วยพูดซ้ำอีกครั้งได้ไหม',
+    answers:['Can you repeat that?','Could you repeat that?','Can you say that again?'],
+    wrong:'Can you repeat again?',
+    bank:['Can','you','repeat','again','that?']
+  },
+
+  // --- 9. COLLOCATION (4) ---
+  {
+    id:'ex33', level:1, cefr:'A2', tags:['collocation'],
+    th:'ช่วยเปิดไฟหน่อยได้ไหม',
+    answers:['Can you turn on the light?','Could you turn on the light?','Please turn on the light.'],
+    wrong:'Can you open the light?',
+    bank:['Can','you','open','turn','on','the','light?']
+  },
+  {
+    id:'ex34', level:2, cefr:'A2', tags:['collocation'],
+    th:'ฉันต้องกินยาทุกวัน',
+    answers:['I need to take medicine every day.','I have to take medicine every day.'],
+    wrong:'I need to eat medicine every day.',
+    bank:['I','need','to','eat','take','medicine','every','day']
+  },
+  {
+    id:'ex35', level:2, cefr:'A2', tags:['collocation'],
+    th:'อย่าเล่นมือถือในห้องเรียน',
+    answers:["Don't use your phone in class.",'Do not use your phone in class.',"Don't use a phone in class."],
+    wrong:"Don't play phone in class.",
+    bank:["Don't",'play','use','your','phone','in','class']
+  },
+  {
+    id:'ex36', level:1, cefr:'B1', tags:['collocation'],
+    th:'กรุณาปิดแอร์ก่อนออกจากห้อง',
+    answers:['Please turn off the air conditioner before leaving.','Please turn off the AC before leaving.','Please turn off the air con before leaving.'],
+    wrong:'Please close the air conditioner before leaving.',
+    bank:['Please','close','turn','off','the','air conditioner','before','leaving']
+  }
+];
+
+const TRAPS = [
+  { id:'tr01', cefr:'A2', tags:['tense','plural'], sentence:'Yesterday I go to the library with two friend.', fix:'Yesterday I went to the library with two friends.' },
+  { id:'tr02', cefr:'A2', tags:['order','sva'], sentence:'My roommate very like iced coffee in the morning.', fix:'My roommate likes iced coffee very much in the morning.' },
+  { id:'tr03', cefr:'A2', tags:['beverb'], sentence:'The exam very difficult, so I am tired.', fix:'The exam is very difficult, so I am tired.' },
+  { id:'tr04', cefr:'B1', tags:['redundancy','collocation'], sentence:'Because I was sick, so I ate medicine and slept.', fix:'Because I was sick, I took medicine and slept.' },
+  { id:'tr05', cefr:'B1', tags:['collocation'], sentence:'Can you please close the air conditioner before leaving?', fix:'Can you please turn off the air conditioner before leaving?' },
+  { id:'tr06', cefr:'A2', tags:['sva','plural'], sentence:'My professor work at the university and has 3 project.', fix:'My professor works at the university and has 3 projects.' },
+  { id:'tr07', cefr:'A2', tags:['article','prep'], sentence:'I want to buy new laptop and go to home early.', fix:'I want to buy a new laptop and go home early.' },
+  { id:'tr08', cefr:'B1', tags:['redundancy','sva'], sentence:"Although he don't like reading, but he passed the test.", fix:"Although he doesn't like reading, he passed the test." },
+  { id:'tr09', cefr:'B1', tags:['beverb','prep'], sentence:'I am agree that we should discuss about this topic.', fix:'I agree that we should discuss this topic.' },
+  { id:'tr10', cefr:'A2', tags:['prep','collocation'], sentence:'I listen music and play phone before bed every night.', fix:'I listen to music and use my phone before bed every night.' }
+];
+
+const TYPE_INFO = {
+  tense: {
+    what:'Tense (กาล) คือ “รูปของคำกริยาที่บอกเวลา” ว่าเหตุการณ์เกิดเมื่อไหร่ ภาษาไทยบอกเวลาด้วยคำแยก เช่น “เมื่อวาน” โดยตัวกริยาไม่เปลี่ยน แต่ภาษาอังกฤษต้องเปลี่ยนรูปตัวกริยาเองด้วย',
+    terms:[
+      ['กริยาช่อง 1 (Base form)','รูปพื้นฐานของกริยา เช่น go, eat, play'],
+      ['กริยาช่อง 2 (Past Simple)','รูปอดีต เช่น went, ate, played'],
+      ['กริยาปกติ / ไม่ปกติ','ปกติเติม -ed (play → played) ส่วนไม่ปกติต้องจำ (go → went, buy → bought)']
+    ],
+    examples:[
+      {bad:'Yesterday I go to the market.', good:'Yesterday I went to the market.', th:'เมื่อวานฉันไปตลาด'},
+      {bad:'Last week we watch a movie.', good:'Last week we watched a movie.', th:'สัปดาห์ที่แล้วเราดูหนัง'}
+    ],
+    notes:"หลัง did / didn't ให้ใช้กริยาช่อง 1 เหมือนเดิม เช่น I didn't go (ไม่ใช่ I didn't went)",
+    tip:'เห็นคำบอกอดีต เช่น yesterday, last week, two days ago ให้หยุดถามตัวเองก่อนว่า “กริยาเปลี่ยนเป็นช่อง 2 แล้วหรือยัง”'
+  },
+  sva: {
+    what:'Subject-Verb Agreement คือ “กริยาต้องสอดคล้องกับประธาน” ในประโยคปัจจุบัน ถ้าประธานเป็น he / she / it หรือคนเดียว สิ่งเดียว กริยาต้องเติม -s หรือ -es ภาษาไทยไม่มีกฎนี้เลย',
+    terms:[
+      ['ประธาน (Subject)','คนหรือสิ่งที่ทำ เช่น My father ในประโยค My father works'],
+      ['เอกพจน์บุรุษที่ 3','คนหรือสิ่งเดียวที่ไม่ใช่ “ฉัน” หรือ “คุณ” เช่น he, she, it, my mother, the teacher']
+    ],
+    examples:[
+      {bad:'My father work every day.', good:'My father works every day.', th:'พ่อของฉันทำงานทุกวัน'},
+      {bad:'She have a red car.', good:'She has a red car.', th:'เธอมีรถสีแดง'},
+      {bad:"He don't like coffee.", good:"He doesn't like coffee.", th:'เขาไม่ชอบกาแฟ'}
+    ],
+    notes:"I / you / we / they ไม่เติม -s และเมื่อมี does / doesn't แล้ว กริยาตัวหลังกลับไปเป็นรูปพื้นฐาน (He doesn't like)",
+    tip:'he / she / it = เติม s ท่องง่าย ๆ ว่า “เขา เธอ มัน เติม s”'
+  },
+  order: {
+    what:'Word Order คือ “ลำดับการวางคำในประโยค” ภาษาไทยวางคำว่า “มาก” หลังกริยา (ชอบมาก) แต่คำว่า very ในภาษาอังกฤษใช้ขยายคำคุณศัพท์ ไม่ใช้ขยายกริยาตรง ๆ',
+    terms:[
+      ['very','แปลว่า “มาก” ใช้หน้าคำคุณศัพท์ เช่น very good, very hungry'],
+      ['very much','ใช้ท้ายประโยคเพื่อขยายกริยา เช่น I like it very much'],
+      ['really','วางหน้ากริยาได้ เช่น I really like it']
+    ],
+    examples:[
+      {bad:'I very like coffee.', good:'I like coffee very much.', th:'ฉันชอบกาแฟมาก'},
+      {bad:'I like very much music.', good:'I like music very much.', th:'ฉันชอบดนตรีมาก'}
+    ],
+    notes:'ระบบตรวจรูปแบบที่คนไทยพลาดบ่อย เช่น very + กริยา และ like very much + คำนาม',
+    tip:'very ไปคู่กับคำบอกลักษณะ (good, hungry) ส่วนกริยาให้ใช้ really หรือเติม very much ท้ายประโยค'
+  },
+  plural: {
+    what:'Plural (พหูพจน์) คือ “คำนามที่มีมากกว่า 1” ภาษาอังกฤษต้องเติม -s หรือ -es ที่ตัวนามเอง เช่น dog → dogs ส่วนภาษาไทยใช้ตัวเลขกับลักษณนามโดยคำนามไม่เปลี่ยนรูป',
+    terms:[
+      ['คำนามนับได้','นามที่นับเป็นชิ้นได้ เช่น dog, book, student (เติม -s ได้)'],
+      ['คำนามนับไม่ได้','เช่น water, rice, information ไม่เติม -s']
+    ],
+    examples:[
+      {bad:'She has two dog.', good:'She has two dogs.', th:'เธอมีหมาสองตัว'},
+      {bad:'I have 3 project.', good:'I have 3 projects.', th:'ฉันมี 3 โปรเจกต์'},
+      {bad:'I have four class today.', good:'I have four classes today.', th:'วันนี้ฉันมีเรียนสี่คาบ'}
+    ],
+    notes:'นามที่ลงท้ายด้วย s, x, ch, sh มักเติม -es (class → classes, watch → watches)',
+    tip:'เห็นตัวเลขตั้งแต่ 2 ขึ้นไป หรือคำว่า many, several, a few ให้ตรวจว่าคำนามข้างหลังมี -s หรือยัง'
+  },
+  article: {
+    what:'Article (คำนำหน้านาม) คือคำเล็ก ๆ 3 ตัว a, an, the ที่วางหน้าคำนาม ภาษาไทยไม่มีคำพวกนี้ เราพูดว่า “ซื้อรถ” ได้เลย แต่ภาษาอังกฤษต้องมีตัวนำหน้า',
+    terms:[
+      ['a / an','“สิ่งหนึ่งสิ่งใดก็ได้” ใช้กับนามนับได้เอกพจน์ an ใช้ก่อนเสียงสระ เช่น an apple'],
+      ['the','“สิ่งนั้นที่รู้กันอยู่แล้ว” เช่น the car I bought'],
+      ['คำแสดงความเป็นเจ้าของ','my, his, her ฯลฯ ใช้แทน a/the ได้ เช่น my car']
+    ],
+    examples:[
+      {bad:'I want to buy new car.', good:'I want to buy a new car.', th:'ฉันอยากซื้อรถใหม่'},
+      {bad:'He eats apple every morning.', good:'He eats an apple every morning.', th:'เขากินแอปเปิลทุกเช้า'}
+    ],
+    notes:'นามพหูพจน์และนามนับไม่ได้ไม่ต้องใช้ a/an เช่น I like dogs, I drink water',
+    tip:'คำนามนับได้ที่มีหนึ่งชิ้น ห้ามอยู่ “โดดเดี่ยว” ต้องมี a / an / the / my / his อะไรสักอย่างนำหน้า'
+  },
+  beverb: {
+    what:'Verb to be คือกริยา am / is / are ใช้เชื่อมประธานกับคำคุณศัพท์ ภาษาไทยพูดว่า “ฉันหิว” ได้เลย แต่ภาษาอังกฤษ hungry เป็นคำคุณศัพท์ ต้องมี am / is / are นำหน้า',
+    terms:[
+      ['I → am','I am hungry'],
+      ['he / she / it → is','She is tired / The exam is difficult'],
+      ['you / we / they → are','We are busy']
+    ],
+    examples:[
+      {bad:'I very hungry.', good:'I am very hungry.', th:'ฉันหิวมาก'},
+      {bad:'The exam very difficult.', good:'The exam is very difficult.', th:'ข้อสอบยากมาก'},
+      {bad:'I am agree with you.', good:'I agree with you.', th:'ฉันเห็นด้วยกับคุณ'}
+    ],
+    notes:'ด้านกลับกัน agree เป็นกริยาแท้อยู่แล้ว จึงไม่ต้องมี am/is/are (ใส่เกินจะผิด)',
+    tip:'ถ้าในประโยคไม่มีกริยาเลย มีแค่ประธาน + คำบอกลักษณะ ให้เติม am / is / are'
+  },
+  prep: {
+    what:'Preposition (บุพบท) คือคำเชื่อมสั้น ๆ เช่น to, at, in, on, about บางกริยาต้องมีบุพบทตามหลัง บางกริยาห้ามมี ซึ่งไม่ตรงกับภาษาไทย',
+    terms:[
+      ['go home','home ทำหน้าที่เหมือนกริยาวิเศษณ์ ไม่ต้องมี to'],
+      ['discuss','ไม่ต้องมี about ตามหลัง'],
+      ['listen to','ต้องมี to เสมอเมื่อตามด้วยสิ่งที่ฟัง']
+    ],
+    examples:[
+      {bad:'I want to go to home today.', good:'I want to go home today.', th:'วันนี้ฉันอยากกลับบ้าน'},
+      {bad:'We discuss about the project.', good:'We discuss the project.', th:'เราคุยกันเรื่องโปรเจกต์'},
+      {bad:'I listen music every night.', good:'I listen to music every night.', th:'ฉันฟังเพลงทุกคืน'}
+    ],
+    notes:'go to school, go to the market ใช้ to ได้ตามปกติ ข้อยกเว้นคือ home, here, there ที่ไม่ใช้ to',
+    tip:'อย่าแปลบุพบททีละคำจากภาษาไทย ให้จำเป็นวลี เช่น listen to / go home / discuss something'
+  },
+  redundancy: {
+    what:'คำซ้อน (Redundancy) คือการใช้คำเชื่อมหรือคำที่มีความหมายซ้ำกันสองตัวในประโยคเดียว ภาษาไทยใช้คู่ได้ เช่น “เพราะ...จึง...” แต่ภาษาอังกฤษเลือกใช้เพียงตัวเดียว',
+    terms:[
+      ['Because ... so','ใช้ตัวใดตัวหนึ่ง ไม่ใช้ทั้งคู่'],
+      ['Although ... but','ใช้ตัวใดตัวหนึ่ง ไม่ใช้ทั้งคู่'],
+      ['can able to','ซ้ำกัน ใช้ can หรือ be able to อย่างใดอย่างหนึ่ง']
+    ],
+    examples:[
+      {bad:'Because I am sleepy, so I go to bed.', good:'Because I am sleepy, I go to bed.', th:'เพราะฉันง่วง ฉันจึงไปนอน'},
+      {bad:'Although it rained, but we went.', good:'Although it rained, we went.', th:'แม้ฝนตก แต่เราก็ไป'},
+      {bad:'I can able to speak English.', good:'I can speak English.', th:'ฉันสามารถพูดภาษาอังกฤษได้'}
+    ],
+    notes:'ระบบยังตรวจรูปแบบซ้ำอื่น ๆ เช่น return back และ repeat again ที่ back / again ซ้ำกับความหมายของกริยาอยู่แล้ว',
+    tip:'ถามตัวเองว่า “คำนี้มีความหมายซ้ำกับคำที่อยู่ข้างหน้าหรือเปล่า” ถ้าซ้ำ ตัดออกหนึ่งตัว'
+  },
+  collocation: {
+    what:'Collocation คือ “คำที่ชาวต่างชาติใช้คู่กันตามธรรมชาติ” ถ้าแปลตรงตัวจากภาษาไทย เช่น “เปิดไฟ”, “กินยา”, “เล่นมือถือ” ประโยคจะฟังผิดธรรมชาติ',
+    terms:[
+      ['turn on / turn off','ใช้กับเครื่องใช้ไฟฟ้า เช่น ไฟ แอร์ พัดลม ทีวี'],
+      ['take medicine','ใช้กับยา (ไม่ใช้ eat)'],
+      ['use your phone','ใช้กับมือถือ (ไม่ใช้ play phone)']
+    ],
+    examples:[
+      {bad:'Can you open the light?', good:'Can you turn on the light?', th:'ช่วยเปิดไฟหน่อยได้ไหม'},
+      {bad:'I eat medicine every day.', good:'I take medicine every day.', th:'ฉันกินยาทุกวัน'},
+      {bad:"Don't play phone in class.", good:"Don't use your phone in class.", th:'อย่าเล่นมือถือในห้องเรียน'}
+    ],
+    notes:'ข้อนี้ไม่มีกฎตายตัว ต้องจำเป็นวลี ระบบมีรายการที่คนไทยพลาดบ่อย ยังไม่ครอบคลุมทุกคู่คำ',
+    tip:'เวลาเรียนคำใหม่ ให้จำเป็นวลีทั้งก้อน (turn on the light) แทนที่จะจำคำเดี่ยว ๆ'
+  }
+};
+
+// ============================================================================
+// SECTION 2: LAYER 1 — L1 INTERFERENCE ENGINE (9 RULE DETECTORS)
+// ============================================================================
+
+const PAST = {
+  go:'went', eat:'ate', buy:'bought', see:'saw', meet:'met', take:'took', have:'had',
+  do:'did', make:'made', come:'came', get:'got', send:'sent', write:'wrote', play:'played',
+  watch:'watched', study:'studied', visit:'visited', finish:'finished', cook:'cooked',
+  drink:'drank', sleep:'slept', run:'ran', give:'gave', tell:'told', say:'said',
+  think:'thought', swim:'swam', sit:'sat', leave:'left', pay:'paid', drive:'drove',
+  walk:'walked', talk:'talked', call:'called', work:'worked', submit:'submitted',
+  pass:'passed', fail:'failed', bring:'brought', borrow:'borrowed', forget:'forgot',
+  lose:'lost', find:'found', speak:'spoke', break:'broke', wake:'woke'
+};
+
+const PAST_MARK = /\b(yesterday|last (?:night|week|month|year|weekend)|(?:\d+|a|two|three|four|five|six|few|several) (?:days?|weeks?|months?|years?) ago|earlier today|in 20\d\d)\b/i;
+
+const SKIP_PREV = new Set([
+  'to','did',"didn't",'not','will','can','could','would','should','must',
+  "don't","doesn't","won't","can't",'a','an','the','at','in','on','for',
+  'my','your','his','her','our','their','of','some','no','good','nice','new','big','long','hard'
+]);
+
+const MODAL_PREV = new Set([
+  'would','will','can','could','should','did','does','do','must','may','might','let','make','help'
+]);
+
+function prevWord(s, index){
+  const m = s.slice(0, index).match(/([A-Za-z'’]+)\s*$/);
+  return m ? m[1].toLowerCase().replace(/’/g, "'") : '';
+}
+
+function detectTense(s){
+  const out = [];
+  if(!PAST_MARK.test(s)) return out;
+  for(const v in PAST){
+    const re = new RegExp('\\b' + v + '\\b', 'gi');
+    let m;
+    while((m = re.exec(s))){
+      if(SKIP_PREV.has(prevWord(s, m.index))) continue;
+      out.push({ type:'tense', start:m.index, end:m.index + v.length, found:m[0], fix:PAST[v] });
+    }
+  }
+  return out;
+}
+
+const SUBJ_3SG = 'he|she|it|(?:my|his|her|the|our|this|that)\\s+(?:father|mother|dad|mom|friend|teacher|professor|roommate|boss|brother|sister|dog|cat|lecturer|advisor|classmate)';
+const V3_IRREG = {
+  go:'goes', have:'has', do:'does', study:'studies', watch:'watches',
+  teach:'teaches', finish:'finishes', try:'tries', carry:'carries', pass:'passes'
+};
+function detectSVA(s){
+  const out = [];
+  if(PAST_MARK.test(s)) return out;
+  const re = new RegExp(
+    '\\b(' + SUBJ_3SG + ')\\s+(go|eat|like|play|work|live|study|want|need|have|watch|drink|love|read|write|come|make|take|do|teach|finish|try|speak|sleep|run|walk)\\b',
+    'gi'
+  );
+  let m;
+  while((m = re.exec(s))){
+    if(MODAL_PREV.has(prevWord(s, m.index))) continue;
+    const v = m[2].toLowerCase();
+    out.push({
+      type:'sva',
+      start:m.index + m[0].length - m[2].length,
+      end:m.index + m[0].length,
+      found:m[2],
+      fix:V3_IRREG[v] || (v + 's')
+    });
+  }
+  const re2 = /\b(?:he|she|it)\s+(don['’]t)\b/gi;
+  while((m = re2.exec(s))){
+    out.push({
+      type:'sva',
+      start:m.index + m[0].length - m[1].length,
+      end:m.index + m[0].length,
+      found:m[1],
+      fix:"doesn't"
+    });
+  }
+  return out;
+}
+
+function detectOrder(s){
+  const out = [];
+  let m;
+  const re1 = /\bvery\s+(like|love|want|need|enjoy|hate|miss|prefer)\b/gi;
+  while((m = re1.exec(s))){
+    out.push({
+      type:'order',
+      start:m.index,
+      end:m.index + m[0].length,
+      found:m[0],
+      fix:m[1].toLowerCase() + ' … very much'
+    });
+  }
+  const re2 = /\b(like|likes|love|loves|enjoy|enjoys|miss|misses)\s+very\s+much\s+((?:my|his|her|the|this|that|iced|hot)?\s*[A-Za-z]+)\b/gi;
+  while((m = re2.exec(s))){
+    const obj = m[2].trim();
+    if(/^(because|so|but|and|when|if|that|today|yesterday)$/i.test(obj)) continue;
+    out.push({
+      type:'order',
+      start:m.index,
+      end:m.index + m[0].length,
+      found:m[0],
+      fix:m[1] + ' ' + obj + ' very much'
+    });
+  }
+  return out;
+}
+
+const PL_NOUN = 'book|friend|dog|cat|apple|student|day|hour|car|brother|sister|ticket|bottle|shirt|week|month|year|exam|movie|song|class|bag|phone|project|subject|slide|page|assignment|cup|notebook|teacher|question|quiz';
+function detectPlural(s){
+  const out = [];
+  let m;
+  const re = new RegExp(
+    '\\b(two|three|four|five|six|seven|eight|nine|ten|many|several|a\\s+few|few|[2-9]|[1-9]\\d)\\s+(' + PL_NOUN + ')\\b(?!-)',
+    'gi'
+  );
+  while((m = re.exec(s))){
+    const n = m[2].toLowerCase();
+    const fix = n === 'class' ? 'classes' : n === 'quiz' ? 'quizzes' : n + 's';
+    out.push({
+      type:'plural',
+      start:m.index + m[0].length - m[2].length,
+      end:m.index + m[0].length,
+      found:m[2],
+      fix
+    });
+  }
+  return out;
+}
+
+function detectArticle(s){
+  const out = [];
+  let m;
+  const re = /\b(buy|buys|bought|have|had|has|see|sees|saw|need|needs|want|wants|own|owns|ride|rides|drive|drives|drove|eat|eats|ate|borrow|borrowed|bring|brought|carry|carried|find|found|use|used|get|got)\s+((?:(?:new|old|big|small|good|nice|red|blue|cheap|expensive|great|cool|long|short|hard|difficult|easy)\s+)?(?:car|dog|cat|book|phone|laptop|computer|motorcycle|house|apple|ticket|bike|banana|umbrella|pen|notebook|backpack|exam|quiz|project|presentation|camera))\b(?!\s+(?:food|park|case|store|shop|bag|keys?|wash|screen|charger|cover|club|lover|owner|driver|game|app|room|class|list|notes?|stand|rack))/gi;
+  while((m = re.exec(s))){
+    const phrase = m[2];
+    const art = /^[aeiou]/i.test(phrase) ? 'an' : 'a';
+    out.push({
+      type:'article',
+      start:m.index + m[0].length - phrase.length,
+      end:m.index + m[0].length,
+      found:phrase,
+      fix:art + ' ' + phrase.toLowerCase()
+    });
+  }
+  return out;
+}
+
+const BE_PRON = { i:'am', you:'are', we:'are', they:'are', he:'is', she:'is', it:'is' };
+const BE_PRON_PAST = { i:'was', you:'were', we:'were', they:'were', he:'was', she:'was', it:'was' };
+const BE_NOUN_SUBJ = '(?:my|his|her|our|the|this|that)\\s+(?:father|mother|dad|mom|friend|teacher|professor|roommate|brother|sister|exam|test|class|food|weather|dorm|project|assignment|coffee|homework|quiz)';
+const BE_ADJS = 'hungry|tired|happy|busy|sad|sick|angry|late|bored|thirsty|cold|hot|beautiful|smart|tall|afraid|excited|ready|sleepy|stressed|nervous|difficult|hard|easy|expensive|cheap|delicious|good|bad|crowded|noisy|far|close|near|free|full';
+
+function detectBe(s){
+  const out = [];
+  const isPast = PAST_MARK.test(s);
+  let m;
+  const re1 = new RegExp(
+    '\\b(I|you|he|she|it|we|they|' + BE_NOUN_SUBJ + ')\\s+(?:(very|so|really|too|quite)\\s+)?(' + BE_ADJS + ')\\b',
+    'gi'
+  );
+  while((m = re1.exec(s))){
+    const subjRaw = m[1];
+    const subjLow = subjRaw.toLowerCase();
+    const subjDisplay = subjLow === 'i' ? 'I' : subjRaw;
+    let beWord;
+    if(BE_PRON[subjLow]) beWord = isPast ? BE_PRON_PAST[subjLow] : BE_PRON[subjLow];
+    else beWord = isPast ? 'was' : 'is';
+    const rest = (m[2] ? m[2] + ' ' : '') + m[3];
+    out.push({
+      type:'beverb',
+      start:m.index,
+      end:m.index + m[0].length,
+      found:m[0],
+      fix:subjDisplay + ' ' + beWord + ' ' + rest
+    });
+  }
+  const re2 = /\b(am|is|are|was|were)\s+(agree|disagree|belong|depend)\b/gi;
+  while((m = re2.exec(s))){
+    const aux = m[1].toLowerCase();
+    const verb = m[2].toLowerCase();
+    const fix = aux === 'is' ? verb + 's' : (aux === 'was' || aux === 'were') ? verb + 'd' : verb;
+    out.push({ type:'beverb', start:m.index, end:m.index + m[0].length, found:m[0], fix });
+  }
+  return out;
+}
+
+function detectPrep(s){
+  const out = [];
+  let m;
+  const reHome = /\b(?:go|went|come|came|return|returned|arrive|arrived|get|got)\s+(to\s+home)\b/gi;
+  while((m = reHome.exec(s))){
+    out.push({
+      type:'prep',
+      start:m.index + m[0].length - m[1].length,
+      end:m.index + m[0].length,
+      found:m[1],
+      fix:'home'
+    });
+  }
+  const reDiscuss = /\b(discuss(?:ed|ing)?)\s+about\b/gi;
+  while((m = reDiscuss.exec(s))){
+    out.push({ type:'prep', start:m.index, end:m.index + m[0].length, found:m[0], fix:m[1] });
+  }
+  const reMarry = /\b(marry|married)\s+with\b/gi;
+  while((m = reMarry.exec(s))){
+    out.push({
+      type:'prep',
+      start:m.index,
+      end:m.index + m[0].length,
+      found:m[0],
+      fix:m[1].toLowerCase() === 'married' ? 'married / married to' : 'marry'
+    });
+  }
+  const reListen = /\b(listen(?:ed|ing)?)\s+(music|songs?|podcasts?|the\s+radio)\b/gi;
+  while((m = reListen.exec(s))){
+    out.push({ type:'prep', start:m.index, end:m.index + m[0].length, found:m[0], fix:m[1] + ' to ' + m[2] });
+  }
+  return out;
+}
+
+function detectRedundancy(s){
+  const out = [];
+  let m;
+  const reBecSo = /\bbecause\b[^.!?]*?(?:,\s*|\s+)\b(so)\b/gi;
+  while((m = reBecSo.exec(s))){
+    const soIdx = m.index + m[0].lastIndexOf(m[1]);
+    out.push({
+      type:'redundancy',
+      start:soIdx,
+      end:soIdx + m[1].length,
+      found:'because … ' + m[1],
+      fix:'ตัด “so” ออก (เลือกใช้ because หรือ so แค่อย่างเดียว)'
+    });
+  }
+  const reAltBut = /\b(?:although|even\s+though)\b[^.!?]*?(?:,\s*|\s+)\b(but)\b/gi;
+  while((m = reAltBut.exec(s))){
+    const butIdx = m.index + m[0].lastIndexOf(m[1]);
+    out.push({
+      type:'redundancy',
+      start:butIdx,
+      end:butIdx + m[1].length,
+      found:'although … ' + m[1],
+      fix:'ตัด “but” ออก (เลือกใช้ although หรือ but แค่อย่างเดียว)'
+    });
+  }
+  const reCanAble = /\bcan\s+able\s+to\b/gi;
+  while((m = reCanAble.exec(s))){
+    out.push({ type:'redundancy', start:m.index, end:m.index + m[0].length, found:m[0], fix:'can หรือ am/is/are able to' });
+  }
+  const reRetBack = /\b(return(?:ed|ing)?)\s+back\b/gi;
+  while((m = reRetBack.exec(s))){
+    out.push({ type:'redundancy', start:m.index, end:m.index + m[0].length, found:m[0], fix:m[1] + ' (หรือ go back)' });
+  }
+  const reRepAgain = /\b(repeat(?:ed|ing)?)\s+again\b/gi;
+  while((m = reRepAgain.exec(s))){
+    out.push({ type:'redundancy', start:m.index, end:m.index + m[0].length, found:m[0], fix:m[1] });
+  }
+  return out;
+}
+
+function detectCollocation(s){
+  const out = [];
+  let m;
+  const reSwitch = /\b(open|opened|close|closed)\s+((?:the\s+|my\s+)?(?:lights?|air(?:\s*con(?:ditioner)?)?|ac|fan|tv|television|computer|laptop|projector|mic|microphone))\b/gi;
+  while((m = reSwitch.exec(s))){
+    const v = m[1].toLowerCase();
+    const isClose = v.startsWith('close');
+    const isEd = v.endsWith('ed');
+    const phrasal = (isEd ? 'turned ' : 'turn ') + (isClose ? 'off ' : 'on ');
+    out.push({ type:'collocation', start:m.index, end:m.index + m[0].length, found:m[0], fix:phrasal + m[2] });
+  }
+  const reMed = /\b(eat|ate|eating)\s+((?:my\s+|some\s+|the\s+)?(?:medicine|pills?|vitamins?))\b/gi;
+  while((m = reMed.exec(s))){
+    const v = m[1].toLowerCase();
+    const rep = v === 'ate' ? 'took' : v === 'eating' ? 'taking' : 'take';
+    out.push({ type:'collocation', start:m.index, end:m.index + m[0].length, found:m[0], fix:rep + ' ' + m[2] });
+  }
+  const rePlay = /\b(play|played|playing)\s+((?:my\s+|his|her|your|the)\s+)?((?:phone|mobile|smartphone|internet|facebook|instagram|tiktok|social\s+media))\b/gi;
+  while((m = rePlay.exec(s))){
+    const v = m[1].toLowerCase();
+    const det = m[2] || '';
+    const obj = m[3];
+    const isNet = /internet/i.test(obj);
+    let rep;
+    if(isNet){
+      rep = v === 'played' ? 'surfed the internet' : v === 'playing' ? 'surfing the internet' : 'surf the internet';
+    } else {
+      const useV = v === 'played' ? 'used' : v === 'playing' ? 'using' : 'use';
+      rep = useV + ' ' + (det ? det + obj : 'your ' + obj);
+    }
+    out.push({ type:'collocation', start:m.index, end:m.index + m[0].length, found:m[0], fix:rep });
+  }
+  return out;
+}
+
+function detectAll(s){
+  const all = [].concat(
+    detectTense(s), detectSVA(s), detectOrder(s), detectPlural(s),
+    detectArticle(s), detectBe(s), detectPrep(s), detectRedundancy(s), detectCollocation(s)
+  );
+  all.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+  const out = [];
+  let lastEnd = -1;
+  for(const span of all){
+    if(span.start >= lastEnd){
+      out.push(span);
+      lastEnd = span.end;
+    }
+  }
+  return out;
+}
+
+const norm = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+// ============================================================================
+// SECTION 2.5: LAYER 2 — INTERNATIONAL VALIDATION (LANGUAGETOOL API + CORPORA)
+// ============================================================================
+
+const LT_API_URL = 'https://api.languagetool.org/v2/check';
+const ltCache = new Map();
+let lastAuditResults = null; // Stores live benchmark results for export
+
+async function checkWithLanguageTool(text, level = 'default'){
+  const clean = (text || '').trim();
+  if(!clean) return null;
+  const cacheKey = `${level}|${clean}`;
+  if(ltCache.has(cacheKey)) return ltCache.get(cacheKey);
+
+  const params = new URLSearchParams();
+  params.set('text', clean);
+  params.set('language', 'en-US');
+  if(level === 'picky') params.set('level', 'picky');
+
+  const res = await fetch(LT_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params.toString()
+  });
+
+  if(!res.ok){
+    throw new Error(`LanguageTool HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  ltCache.set(cacheKey, data);
+  return data;
+}
+
+function buildNgramUrl(phraseA, phraseB){
+  const content = phraseB ? `${phraseA},${phraseB}` : phraseA;
+  return `https://books.google.com/ngrams/graph?content=${encodeURIComponent(content)}&year_start=1950&year_end=2022&corpus=en&smoothing=3`;
+}
+
+function extractLookupWords(sentence){
+  const raw = (sentence || '').match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) || [];
+  const seen = new Set();
+  const unique = [];
+  for(const w of raw){
+    const low = w.toLowerCase();
+    if(low.length < 2 || seen.has(low)) continue;
+    seen.add(low);
+    unique.push(w);
+  }
+  return unique.length ? unique : ['grammar'];
+}
+
+function buildFullSentenceLinksHtml(sentence, primaryTag = null){
+  const ludwigUrl = `https://ludwig.guru/s/${encodeURIComponent((sentence || '').trim())}`;
+  let ngramLink = '';
+  if(primaryTag && TYPES[primaryTag] && TYPES[primaryTag].ngram){
+    const [goodP, badP] = TYPES[primaryTag].ngram;
+    ngramLink = `<a href="${buildNgramUrl(goodP, badP)}" target="_blank" rel="noopener">ดูความถี่บน Google Ngram ↗</a>`;
+  }
+  return `<div class="lt-links">
+    <a href="${ludwigUrl}" target="_blank" rel="noopener">เทียบทั้งประโยคบน Ludwig ↗</a>
+    ${ngramLink}
+  </div>`;
+}
+
+function buildWordDictBarHtml(sentence){
+  const words = extractLookupWords(sentence);
+  const firstWord = words[0];
+  const encFirst = encodeURIComponent(firstWord.toLowerCase());
+  const options = words.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
+  return `<div class="lt-dict-bar">
+    <span>เปิดพจนานุกรมรายคำ:</span>
+    <select class="lt-word-select" aria-label="เลือกคำศัพท์เพื่อเปิดพจนานุกรม">${options}</select>
+    <a class="lt-dict-cam" href="https://dictionary.cambridge.org/dictionary/english/${encFirst}" target="_blank" rel="noopener">Cambridge ↗</a>
+    <a class="lt-dict-ox" href="https://www.oxfordlearnersdictionaries.com/definition/english/${encFirst}" target="_blank" rel="noopener">Oxford ↗</a>
+  </div>`;
+}
+
+function renderLanguageToolCard(containerEl, text, labelPrefix = 'ประโยคของคุณ', primaryTag = null, level = 'default'){
+  if(!containerEl || !text || !text.trim()) return;
+  const cleanText = text.trim();
+  const wordCount = (cleanText.match(/[A-Za-z0-9'’]+/g) || []).length;
+  const reqToken = String(Date.now() + Math.random());
+  const modeLabel = level === 'picky' ? 'โหมดเข้มงวด (Picky)' : 'โหมดมาตรฐาน';
+
+  containerEl.setAttribute('data-lt-req', reqToken);
+  containerEl.innerHTML = `<div class="lt-box">
+    <div class="lt-head">
+      <span class="lt-title">กำลังส่งตรวจทั้งประโยค (${wordCount} คำ) — ${esc(labelPrefix)}...</span>
+      <span class="lt-source-pill">LanguageTool API • en-US • ${modeLabel}</span>
+    </div>
+    <div class="lt-checked-sentence"><b>ประโยคที่ส่งตรวจ:</b> “${esc(cleanText)}”</div>
+    <div style="color:var(--muted);font-size:.82rem">กำลังตรวจสอบไวยากรณ์ การสะกดคำ และเครื่องหมายวรรคตอนทั้งประโยค (ชั้นที่ 2)...</div>
+  </div>`;
+
+  checkWithLanguageTool(cleanText, level).then(data => {
+    if(containerEl.getAttribute('data-lt-req') !== reqToken) return;
+    const matches = (data && Array.isArray(data.matches)) ? data.matches : [];
+    const engineName = data?.software?.name || 'LanguageTool';
+    const engineVer = data?.software?.version ? ` v${data.software.version}` : '';
+    const fullLinks = buildFullSentenceLinksHtml(cleanText, primaryTag);
+    const dictBar = buildWordDictBarHtml(cleanText);
+    const nextLevel = level === 'picky' ? 'default' : 'picky';
+    const toggleLabel = level === 'picky' ? 'กลับโหมดมาตรฐาน' : 'ตรวจแบบเข้มงวด (Picky)';
+
+    const debugPayload = JSON.stringify({
+      endpoint: LT_API_URL,
+      language: 'en-US',
+      level,
+      wordCount,
+      checkedText: cleanText,
+      matchesFound: matches.length
+    }, null, 2);
+
+    if(matches.length === 0){
+      containerEl.innerHTML = `<div class="lt-box pass">
+        <div class="lt-head">
+          <span class="lt-title">ผ่านการตรวจทั้งประโยค (${wordCount} คำ) — ${esc(labelPrefix)}</span>
+          <span class="lt-source-pill">${esc(engineName + engineVer)} • en-US • ${modeLabel}</span>
+        </div>
+        <div class="lt-checked-sentence"><b>ประโยคที่ส่งตรวจ:</b> “${esc(cleanText)}”</div>
+        <div>ไม่พบข้อผิดพลาดทางไวยากรณ์ การสะกดคำ หรือโครงสร้างประโยค (0 จุดผิด)</div>
+        <div class="lt-toolbar">
+          <button class="btn sm ghost lt-picky-btn" type="button">${toggleLabel}</button>
+          ${fullLinks}
+        </div>
+        <div class="lt-meta">
+          ${dictBar}
+        </div>
+        <details class="lt-debug">
+          <summary>ดูรายละเอียดคำขอ API</summary>
+          <pre>${esc(debugPayload)}</pre>
+        </details>
+      </div>`;
+    } else {
+      const itemsHtml = matches.slice(0, 6).map(m => {
+        const snippet = cleanText.slice(m.offset, m.offset + m.length) || m.context?.text || '';
+        const sugs = (m.replacements || []).slice(0, 3).map(r => `<span class="lt-sug">${esc(r.value)}</span>`).join(' หรือ ');
+        const cat = m.rule?.category?.name || m.rule?.issueType || 'Grammar';
+        return `<li><b>[${esc(cat)}]</b> <span class="lt-quote">${esc(snippet)}</span> — ${esc(m.message || '')}${sugs ? ` → แนะนำ: ${sugs}` : ''}</li>`;
+      }).join('');
+      containerEl.innerHTML = `<div class="lt-box has-issue">
+        <div class="lt-head">
+          <span class="lt-title">ตรวจทั้งประโยค (${wordCount} คำ) พบ ${matches.length} ข้อสังเกต</span>
+          <span class="lt-source-pill">${esc(engineName + engineVer)} • en-US • ${modeLabel}</span>
+        </div>
+        <div class="lt-checked-sentence"><b>ประโยคที่ส่งตรวจ:</b> “${esc(cleanText)}”</div>
+        <ul class="lt-list">${itemsHtml}</ul>
+        <div class="lt-toolbar">
+          <button class="btn sm ghost lt-picky-btn" type="button">${toggleLabel}</button>
+          ${fullLinks}
+        </div>
+        <div class="lt-meta">
+          ${dictBar}
+        </div>
+        <details class="lt-debug">
+          <summary>ดูรายละเอียดคำขอ API</summary>
+          <pre>${esc(debugPayload)}</pre>
+        </details>
+      </div>`;
+    }
+
+    const pickyBtn = containerEl.querySelector('.lt-picky-btn');
+    if(pickyBtn){
+      pickyBtn.onclick = () => renderLanguageToolCard(containerEl, cleanText, labelPrefix, primaryTag, nextLevel);
+    }
+    const wordSel = containerEl.querySelector('.lt-word-select');
+    const camLink = containerEl.querySelector('.lt-dict-cam');
+    const oxLink = containerEl.querySelector('.lt-dict-ox');
+    if(wordSel && camLink && oxLink){
+      wordSel.onchange = () => {
+        const w = encodeURIComponent(wordSel.value.toLowerCase());
+        camLink.href = `https://dictionary.cambridge.org/dictionary/english/${w}`;
+        oxLink.href = `https://www.oxfordlearnersdictionaries.com/definition/english/${w}`;
+      };
+    }
+  }).catch(err => {
+    if(containerEl.getAttribute('data-lt-req') !== reqToken) return;
+    const isRate = String(err && err.message || '').includes('429');
+    containerEl.innerHTML = `<div class="lt-box">
+      <div class="lt-head">
+        <span class="lt-title">ระบบตรวจสอบไวยากรณ์สากล (LanguageTool API)</span>
+        <span class="lt-source-pill">ไม่สามารถเชื่อมต่อชั่วคราว</span>
+      </div>
+      <div class="lt-checked-sentence"><b>ประโยคที่ต้องการตรวจ:</b> “${esc(cleanText)}”</div>
+      <div style="color:var(--muted)">${isRate ? 'เรียกตรวจถี่เกินโควต้าของ API ฟรี (20 ครั้ง/นาที) กรุณารอสักครู่แล้วลองใหม่' : 'ไม่สามารถเชื่อมต่อ LanguageTool API ได้ในขณะนี้ (ระบบวิเคราะห์โครงสร้างภาษาไทย 9 หมวดยังคงทำงานปกติ)'}</div>
+    </div>`;
+  });
+}
+
+// ============================================================================
+// SECTION 2.6: VALIDATION HUB MODAL (LIVE AUDIT + NEGATIVE CONTROL + EXPORT)
+// ============================================================================
+
+let activeAuditTab = 'live';
+
+function getAllReferenceDataset(){
+  return [
+    ...EX.map((ex, i) => ({
+      code: `Coach #${String(i + 1).padStart(2, '0')}`,
+      th: ex.th,
+      sentence: ex.answers[0],
+      wrong: ex.wrong,
+      cefr: ex.cefr || TYPES[ex.tags[0]].cefr,
+      tags: ex.tags,
+      source: TYPES[ex.tags[0]].source,
+      academic: TYPES[ex.tags[0]].academic
+    })),
+    ...TRAPS.map((t, i) => ({
+      code: `Trap #${String(i + 1).padStart(2, '0')}`,
+      th: '(ด่านจับผิด Thai-glish)',
+      sentence: t.fix,
+      wrong: t.sentence,
+      cefr: t.cefr || TYPES[t.tags[0]].cefr,
+      tags: t.tags,
+      source: TYPES[t.tags[0]].source,
+      academic: TYPES[t.tags[0]].academic
+    }))
+  ];
+}
+
+async function runBatchLanguageTool(items, textField){
+  const sep = '\n\n';
+  let cursor = 0;
+  const ranges = items.map(item => {
+    const txt = item[textField];
+    const start = cursor;
+    const end = start + txt.length;
+    cursor = end + sep.length;
+    return { ...item, testedText: txt, start, end, ltIssues: [] };
+  });
+  const combined = items.map(i => i[textField]).join(sep);
+  const data = await checkWithLanguageTool(combined);
+  const matches = (data && Array.isArray(data.matches)) ? data.matches : [];
+  matches.forEach(m => {
+    const target = ranges.find(r => m.offset >= r.start && m.offset <= r.end);
+    if(target) target.ltIssues.push(m);
+  });
+  return {
+    ranges,
+    engineName: data?.software?.name || 'LanguageTool',
+    engineVer: data?.software?.version ? `v${data.software.version}` : 'Live'
+  };
+}
+
+async function renderAuditLiveTab(){
+  $('auditBody').innerHTML = `<div class="m-sec" style="text-align:center;padding:24px 0">
+    <div style="font-size:1rem;font-weight:600;color:var(--primary)">กำลังส่งประโยคเฉลยทั้ง 46 ข้อไปตรวจสอบผ่าน LanguageTool API...</div>
+    <p style="margin-top:6px;color:var(--muted);font-size:.85rem">ตรวจสอบคลังเฉลยโหมดฝึกแปล 36 ข้อ และโหมดจับผิด 10 ข้อ ตามมาตรฐาน English (US)</p>
+  </div>`;
+
+  try {
+    const dataset = getAllReferenceDataset();
+    const res = await runBatchLanguageTool(dataset, 'sentence');
+    lastAuditResults = res;
+
+    const passCount = res.ranges.filter(r => r.ltIssues.length === 0).length;
+    const l1CleanCount = res.ranges.filter(r => detectAll(r.sentence).length === 0).length;
+    const passPct = Math.round((passCount / res.ranges.length) * 100);
+
+    const rowsHtml = res.ranges.map(r => {
+      const ok = r.ltIssues.length === 0;
+      const issueDesc = ok ? '' : `<div style="color:var(--warn);font-size:.77rem;margin-top:2px">${r.ltIssues.map(i => esc(i.message)).join(' | ')}</div>`;
+      return `<div class="audit-row">
+        <div>
+          <b>${esc(r.code)}</b> <span class="mini-badge cefr">${esc(r.cefr)}</span> : ${esc(r.sentence)}
+          <div style="font-size:.74rem;color:var(--muted);margin-top:2px">อ้างอิง: ${esc(r.source)}</div>
+          ${issueDesc}
+        </div>
+        <span class="audit-badge ${ok ? 'ok' : 'warn'}">${ok ? 'ผ่าน (0 จุดผิด)' : `พบ ${r.ltIssues.length} ข้อสังเกต`}</span>
+      </div>`;
+    }).join('');
+
+    $('auditBody').innerHTML = `
+      <div class="audit-summary">
+        <div class="audit-stat ok"><b>${passCount}/${res.ranges.length} (${passPct}%)</b><small>ผ่าน LanguageTool (${esc(res.engineVer)})</small></div>
+        <div class="audit-stat ok"><b>${l1CleanCount}/${res.ranges.length}</b><small>ปลอดโครงสร้างแบบไทย (ชั้นที่ 1)</small></div>
+        <div class="audit-stat"><b>A1 – B1</b><small>กรอบมาตรฐาน CEFR</small></div>
+      </div>
+      <div class="audit-list">${rowsHtml}</div>
+      <div class="audit-note">
+        <b>วิธีการตรวจสอบ:</b> ส่งชุดประโยคเฉลยทั้ง 46 ข้อไปยัง <code>api.languagetool.org/v2/check</code> (en-US) แบบเรียลไทม์ เพื่อตรวจสอบความถูกต้องทางไวยากรณ์และการสะกดคำควบคู่กับพจนานุกรมมาตรฐานสากล
+        <div class="lt-links" style="margin-top:6px">
+          <a href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener">Oxford Learner's Dictionary ↗</a>
+          <a href="https://dictionary.cambridge.org/" target="_blank" rel="noopener">Cambridge Dictionary ↗</a>
+          <a href="https://www.englishprofile.org/english-grammar-profile" target="_blank" rel="noopener">Cambridge CEFR EGP ↗</a>
+          <a href="https://books.google.com/ngrams/" target="_blank" rel="noopener">Google Ngram Viewer ↗</a>
+        </div>
+      </div>`;
+  } catch(err){
+    $('auditBody').innerHTML = `<div class="m-sec">
+      <div class="verdict warn"><span>ไม่สามารถเชื่อมต่อ LanguageTool API ได้ในขณะนี้</span></div>
+      <p style="font-size:.87rem;color:var(--muted)">กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต หรือรอ 1 นาทีหากเกินโควต้าของ API ฟรี (20 ครั้ง/นาที) (${esc(err && err.message || 'Network Error')})</p>
+    </div>`;
+  }
+}
+
+async function renderAuditContrastTab(){
+  $('auditBody').innerHTML = `<div class="m-sec" style="text-align:center;padding:24px 0">
+    <div style="font-size:1rem;font-weight:600;color:var(--primary)">กำลังทดสอบเปรียบเทียบการจับผิดบนประโยคตัวอย่างทั้ง 36 ข้อ...</div>
+    <p style="margin-top:6px;color:var(--muted);font-size:.85rem">เปรียบเทียบผลระหว่างชั้นที่ 1 (ตัวตรวจจับโครงสร้างไทย) กับชั้นที่ 2 (LanguageTool)</p>
+  </div>`;
+
+  try {
+    const coachItems = EX.map((ex, i) => ({
+      code: `Coach #${String(i + 1).padStart(2, '0')}`,
+      wrong: ex.wrong,
+      tag: ex.tags[0]
+    }));
+    const res = await runBatchLanguageTool(coachItems, 'wrong');
+
+    let l1Caught = 0;
+    let ltCaught = 0;
+    let l1Unique = 0;
+
+    const rowsHtml = res.ranges.map(r => {
+      const l1Hits = detectAll(r.wrong);
+      const hasL1 = l1Hits.length > 0;
+      const hasLt = r.ltIssues.length > 0;
+      if(hasL1) l1Caught++;
+      if(hasLt) ltCaught++;
+      if(hasL1 && !hasLt) l1Unique++;
+
+      return `<div class="audit-row">
+        <div>
+          <b>${esc(r.code)}</b> (${esc(TYPES[r.tag].label)}): <span style="color:var(--bad)">${esc(r.wrong)}</span>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end">
+          <span class="audit-badge ${hasL1 ? 'ok' : 'bad'}">L1: ${hasL1 ? `จับได้ (${l1Hits.length})` : 'พลาด'}</span>
+          <span class="audit-badge ${hasLt ? 'info' : 'warn'}">LT: ${hasLt ? `จับได้ (${r.ltIssues.length})` : 'ไม่เตือน'}</span>
+        </div>
+      </div>`;
+    }).join('');
+
+    $('auditBody').innerHTML = `
+      <div class="audit-summary">
+        <div class="audit-stat ok"><b>${l1Caught}/${res.ranges.length} (${Math.round(l1Caught/res.ranges.length*100)}%)</b><small>ชั้นที่ 1 (กฎโครงสร้างไทย) จับได้</small></div>
+        <div class="audit-stat"><b>${ltCaught}/${res.ranges.length} (${Math.round(ltCaught/res.ranges.length*100)}%)</b><small>ชั้นที่ 2 (LanguageTool) จับได้</small></div>
+        <div class="audit-stat warn"><b>+${l1Unique} ข้อ</b><small>จุดที่ชั้นที่ 1 ตรวจจับเพิ่มเติมได้</small></div>
+      </div>
+      <div class="audit-list">${rowsHtml}</div>
+      <div class="audit-note">
+        <b>สรุปผลการเปรียบเทียบ:</b> ประโยคที่แปลตรงตัวจากภาษาไทยหลายข้อ (เช่น <i>open the light</i>, <i>eat medicine</i>, <i>play phone</i>) มีรูปประโยคที่ไม่ขัดกับไวยากรณ์พื้นฐานจนเครื่องมือตรวจไวยากรณ์ทั่วไปอาจไม่แจ้งเตือน แต่ตัวตรวจจับโครงสร้างภาษาไทย (ชั้นที่ 1) สามารถระบุความไม่เป็นธรรมชาติและอธิบายสาเหตุได้อย่างชัดเจน
+      </div>`;
+  } catch(err){
+    $('auditBody').innerHTML = `<div class="m-sec">
+      <div class="verdict warn"><span>ไม่สามารถเชื่อมต่อ LanguageTool API ได้ในขณะนี้</span></div>
+      <p style="font-size:.87rem;color:var(--muted)">${esc(err && err.message || 'Network Error')}</p>
+    </div>`;
+  }
+}
+
+function renderAuditSourcesTab(){
+  const dataset = getAllReferenceDataset();
+  const rows = dataset.map(d => {
+    const tagLabels = d.tags.map(t => TYPES[t].label.split(' ')[0]).join(', ');
+    const ltMatch = lastAuditResults ? lastAuditResults.ranges.find(r => r.code === d.code) : null;
+    const statusText = ltMatch ? (ltMatch.ltIssues.length === 0 ? 'ผ่าน LT' : `${ltMatch.ltIssues.length} ข้อสังเกต`) : 'รอตรวจสด';
+    return `<tr>
+      <td><b>${esc(d.code)}</b></td>
+      <td>${esc(d.sentence)}<div style="color:var(--muted);font-size:.73rem">ตัวอย่างผิดแบบไทย: ${esc(d.wrong)}</div></td>
+      <td><span class="mini-badge cefr">${esc(d.cefr)}</span><div style="margin-top:3px">${esc(tagLabels)}</div></td>
+      <td>${esc(d.source)}<div style="color:var(--muted);font-size:.72rem">${esc(d.academic)}</div></td>
+      <td>${statusText}</td>
+    </tr>`;
+  }).join('');
+
+  $('auditBody').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+      <div style="font-size:.83rem;color:var(--muted)">ตารางอ้างอิงแหล่งที่มาของคลังประโยคทั้ง 46 ข้อ (Source Mapping)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm primary" id="btnCopyMdReport" type="button">คัดลอกตาราง Markdown</button>
+        <button class="btn sm" id="btnDownloadCsv" type="button">ดาวน์โหลด CSV</button>
+      </div>
+    </div>
+    <div class="source-table-wrap">
+      <table class="source-table">
+        <thead>
+          <tr>
+            <th>รหัส</th>
+            <th>ประโยคมาตรฐาน / ตัวอย่างแบบไทย</th>
+            <th>CEFR / หมวด</th>
+            <th>แหล่งอ้างอิงสากลและงานวิจัย</th>
+            <th>ผลตรวจ API</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+
+  $('btnCopyMdReport').onclick = () => {
+    const mdLines = [
+      '| รหัส | ประโยคมาตรฐาน (EN) | ตัวอย่างแบบไทย (Thai-glish) | CEFR | หมวด L1 | แหล่งอ้างอิงสากล | ผลตรวจ LanguageTool |',
+      '| :--- | :--- | :--- | :---: | :--- | :--- | :---: |'
+    ];
+    dataset.forEach(d => {
+      const ltMatch = lastAuditResults ? lastAuditResults.ranges.find(r => r.code === d.code) : null;
+      const st = ltMatch ? (ltMatch.ltIssues.length === 0 ? 'ผ่าน (0 Errors)' : `${ltMatch.ltIssues.length} ข้อสังเกต`) : 'ยังไม่ได้ตรวจ';
+      const cats = d.tags.map(t => TYPES[t].label).join(', ');
+      mdLines.push(`| ${d.code} | ${d.sentence} | ${d.wrong} | ${d.cefr} | ${cats} | ${d.source} | ${st} |`);
+    });
+    const textToCopy = mdLines.join('\n');
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = textToCopy;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const copied = document.execCommand('copy');
+      ta.remove();
+      if(copied){
+        showToast('คัดลอกตาราง Markdown ทั้ง 46 ข้อลงคลิปบอร์ดแล้ว');
+      } else {
+        showToast('ไม่สามารถคัดลอกได้ กรุณาใช้ปุ่มดาวน์โหลด CSV แทน');
+      }
+    } catch(e){
+      showToast('ไม่สามารถคัดลอกได้ กรุณาใช้ปุ่มดาวน์โหลด CSV แทน');
+    }
+  };
+
+  $('btnDownloadCsv').onclick = () => {
+    const csvEsc = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const lines = ['Code,Thai_Prompt,Standard_English,Thai_glish_Trap,CEFR,L1_Category,Authoritative_Source,Academic_Grounding,LanguageTool_Status'];
+    dataset.forEach(d => {
+      const ltMatch = lastAuditResults ? lastAuditResults.ranges.find(r => r.code === d.code) : null;
+      const st = ltMatch ? (ltMatch.ltIssues.length === 0 ? 'PASS (0 Errors)' : `${ltMatch.ltIssues.length} Notes`) : 'Not Run';
+      const cats = d.tags.map(t => TYPES[t].label).join(' / ');
+      lines.push([d.code, d.th, d.sentence, d.wrong, d.cefr, cats, d.source, d.academic, st].map(csvEsc).join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'thai_en_coach_validation_46_items.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว');
+  };
+}
+
+function openAuditHub(initialTab = 'live'){
+  activeAuditTab = initialTab;
+  $('auditBack').classList.add('show');
+  $('auditBack').setAttribute('aria-hidden', 'false');
+  $('auditModal').scrollTop = 0;
+  document.querySelectorAll('.audit-tab').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-atab') === initialTab);
+  });
+  if(initialTab === 'live') renderAuditLiveTab();
+  else if(initialTab === 'contrast') renderAuditContrastTab();
+  else renderAuditSourcesTab();
+}
+
+function closeAuditHub(){
+  $('auditBack').classList.remove('show');
+  $('auditBack').setAttribute('aria-hidden', 'true');
+}
+
+document.querySelectorAll('.audit-tab').forEach(btn => {
+  btn.addEventListener('click', () => openAuditHub(btn.getAttribute('data-atab')));
+});
+
+// ============================================================================
+// SECTION 3: LEVENSHTEIN & ADAPTIVE LEARNER MODEL
+// ============================================================================
+
+function levenshtein(a, b){
+  const m = a.length, n = b.length;
+  if(m === 0) return n;
+  if(n === 0) return m;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for(let i = 0; i <= m; i++) dp[i][0] = i;
+  for(let j = 0; j <= n; j++) dp[0][j] = j;
+  for(let i = 1; i <= m; i++){
+    for(let j = 1; j <= n; j++){
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+function closestAnswer(userStr, answers){
+  const nu = norm(userStr);
+  let best = { answer: answers[0], dist: Infinity, sim: 0 };
+  for(const ans of answers){
+    const na = norm(ans);
+    const d = levenshtein(nu, na);
+    const maxLen = Math.max(nu.length, na.length, 1);
+    const sim = Math.max(0, Math.round((1 - d / maxLen) * 100));
+    if(d < best.dist || (d === best.dist && sim > best.sim)){
+      best = { answer: ans, dist: d, sim };
+    }
+  }
+  return best;
+}
+
+const STORAGE_KEY = 'thaiEnCoachV3';
+function createDefaultStats(){
+  const skills = {};
+  TYPE_KEYS.forEach(k => { skills[k] = { errors: 0, correct: 0, mastery: null }; });
+  return { skills, attempts: 0, correct: 0, recentIds: [] };
+}
+
+let stats = createDefaultStats();
+try {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    const parsed = JSON.parse(raw);
+    if(parsed && parsed.skills){
+      stats = Object.assign(createDefaultStats(), parsed);
+      TYPE_KEYS.forEach(k => {
+        if(!stats.skills[k]) stats.skills[k] = { errors: 0, correct: 0, mastery: null };
+      });
+    }
+  }
+} catch(e){}
+
+function saveStats(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch(e){}
+}
+
+function updateSkillMastery(type, delta, isCorrect){
+  const sk = stats.skills[type];
+  if(!sk) return;
+  const base = sk.mastery === null ? 70 : sk.mastery;
+  sk.mastery = Math.max(10, Math.min(100, base + delta));
+  if(isCorrect) sk.correct++;
+  else sk.errors++;
+}
+
+function recordRecent(exId){
+  stats.recentIds = [exId].concat((stats.recentIds || []).filter(id => id !== exId)).slice(0, 8);
+}
+
+function computeRecommendations(currentExId = null){
+  const ranked = EX.map((ex, index) => {
+    let score = 0;
+    let worstTag = ex.tags[0];
+    let worstTagScore = -Infinity;
+    ex.tags.forEach(tag => {
+      const sk = stats.skills[tag] || { errors: 0, mastery: null };
+      const m = sk.mastery === null ? 70 : sk.mastery;
+      const contrib = (100 - m) + (sk.errors * 8);
+      score += contrib;
+      if(contrib > worstTagScore){ worstTagScore = contrib; worstTag = tag; }
+    });
+    let penalty = 0;
+    const recIdx = (stats.recentIds || []).indexOf(ex.id);
+    if(ex.id === currentExId) penalty = 120;
+    else if(recIdx === 0) penalty = 45;
+    else if(recIdx === 1 || recIdx === 2) penalty = 25;
+    else if(recIdx > 2) penalty = 10;
+
+    const skW = stats.skills[worstTag];
+    const mDisplay = skW.mastery === null ? 70 : skW.mastery;
+    return {
+      ex, index,
+      score: Math.round(score - penalty),
+      primaryTag: worstTag,
+      reason: `${TYPES[worstTag].label} (ความเชี่ยวชาญ ${mDisplay}%, พลาด ${skW.errors} ครั้ง)`
+    };
+  });
+  ranked.sort((a, b) => b.score - a.score);
+  return ranked;
+}
+
+function getWeakestSkill(){
+  let best = null;
+  let maxRisk = -1;
+  TYPE_KEYS.forEach(k => {
+    const sk = stats.skills[k];
+    if(sk.errors === 0 && sk.mastery === null) return;
+    const m = sk.mastery === null ? 70 : sk.mastery;
+    const risk = (100 - m) + sk.errors * 8;
+    if(risk > maxRisk){ maxRisk = risk; best = k; }
+  });
+  return best;
+}
+
+// ============================================================================
+// SECTION 4: UI HELPERS, TTS, MODAL & COACH / TRAP / X-RAY CONTROLLERS
+// ============================================================================
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let activeCat = 'all';
+let filteredList = EX.slice();
+let listPos = 0;
+let noteText = '';
+let lastChecked = null;
+
+let trapIdx = 0;
+let trapTokens = [];
+let trapSelected = new Set();
+let trapChecked = false;
+
+let toastTimer = null;
+function showToast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+const hasTTS = typeof window !== 'undefined' && 'speechSynthesis' in window;
+let cachedBrowserVoice = null;
+function getConsistentBrowserVoice(){
+  if(!hasTTS) return null;
+  if(cachedBrowserVoice) return cachedBrowserVoice;
+  try {
+    const voices = window.speechSynthesis.getVoices() || [];
+    cachedBrowserVoice =
+      voices.find(v => /en[-_]US/i.test(v.lang) && /natural|google|samantha|aria|jenny/i.test(v.name)) ||
+      voices.find(v => /en[-_]US/i.test(v.lang)) ||
+      voices.find(v => /^en/i.test(v.lang)) ||
+      null;
+  } catch(e){}
+  return cachedBrowserVoice;
+}
+if(hasTTS && typeof window.speechSynthesis.onvoiceschanged !== 'undefined'){
+  window.speechSynthesis.onvoiceschanged = () => { cachedBrowserVoice = null; getConsistentBrowserVoice(); };
+}
+
+function speakText(text, rate = 1.0){
+  if(!hasTTS) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = getConsistentBrowserVoice();
+    if(v) u.voice = v;
+    u.lang = v ? v.lang : 'en-US';
+    u.rate = rate;
+    window.speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+function ttsButtonsHtml(text){
+  if(!hasTTS) return '';
+  const safe = esc(text);
+  return `<div class="tts-group">
+    <button class="btn sm" type="button" data-speak="${safe}" data-rate="1">ฟังเสียง</button>
+    <button class="btn sm ghost" type="button" data-speak="${safe}" data-rate="0.72">ช้าลง</button>
+  </div>`;
+}
+
+// Info Modal (with Authoritative Sources & Ngram Comparison)
+let infoReturnFocus = null;
+function openInfo(type){
+  const T = TYPES[type], I = TYPE_INFO[type];
+  if(!T || !I) return;
+  infoReturnFocus = document.activeElement;
+  $('infoModal').style.setProperty('--c', T.color);
+  $('infoTitle').textContent = `${T.label} (CEFR ${T.cefr})`;
+
+  let h = `<div class="m-sec"><h4>ความหมาย</h4><p>${esc(I.what)}</p></div>`;
+  if(I.terms && I.terms.length){
+    h += `<div class="m-sec"><h4>คำสำคัญที่ควรรู้</h4>` +
+      I.terms.map(t => `<div class="m-term"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join('') + `</div>`;
+  }
+  h += `<div class="m-sec"><h4>สาเหตุที่ผู้เรียนไทยมักพลาด</h4><p>${esc(T.thai)}</p></div>`;
+  h += `<div class="m-sec"><h4>หลักการที่ถูกต้อง</h4><p>${esc(T.eng)}</p></div>`;
+  if(I.examples && I.examples.length){
+    h += `<div class="m-sec"><h4>ตัวอย่างเปรียบเทียบ</h4>` +
+      I.examples.map(e => `<div class="m-ex"><div><span class="bad">ผิด: <s>${esc(e.bad)}</s></span></div>` +
+        `<div><span class="good">ถูก: ${esc(e.good)}</span></div><small>${esc(e.th)}</small></div>`).join('') + `</div>`;
+  }
+  if(I.notes) h += `<div class="m-sec"><h4>ข้อควรรู้เพิ่มเติม</h4><div class="m-note">${esc(I.notes)}</div></div>`;
+  if(I.tip)   h += `<div class="m-sec"><h4>หลักช่วยจำ</h4><div class="m-tip">${esc(I.tip)}</div></div>`;
+
+  const ngramUrl = T.ngram ? buildNgramUrl(T.ngram[0], T.ngram[1]) : 'https://books.google.com/ngrams/';
+  h += `<div class="m-sec"><h4>แหล่งอ้างอิงมาตรฐานสากล</h4>
+    <div class="m-auth">
+      <div><b>เกณฑ์ไวยากรณ์ / คลังคำ:</b> ${esc(T.source)} (ระดับ ${esc(T.cefr)})</div>
+      <div><b>งานวิจัยรองรับบริบทไทย:</b> ${esc(T.academic)}</div>
+      <div class="lt-links">
+        <a href="${ngramUrl}" target="_blank" rel="noopener">เปรียบเทียบสถิติบน Google Ngram (“${esc(T.ngram[0])}” vs “${esc(T.ngram[1])}”) ↗</a>
+      </div>
+    </div>
+  </div>`;
+
+  $('infoBody').innerHTML = h;
+  $('infoBack').classList.add('show');
+  $('infoBack').setAttribute('aria-hidden', 'false');
+  $('infoModal').scrollTop = 0;
+  $('infoClose').focus();
+}
+
+function closeInfo(){
+  $('infoBack').classList.remove('show');
+  $('infoBack').setAttribute('aria-hidden', 'true');
+  if(infoReturnFocus && infoReturnFocus.focus){ try { infoReturnFocus.focus(); } catch(e){} }
+}
+
+document.addEventListener('click', e => {
+  const speakBtn = e.target.closest ? e.target.closest('[data-speak]') : null;
+  if(speakBtn){
+    speakText(speakBtn.getAttribute('data-speak'), parseFloat(speakBtn.getAttribute('data-rate') || '1'));
+    return;
+  }
+  const infoBtn = e.target.closest ? e.target.closest('[data-info]') : null;
+  if(infoBtn){ openInfo(infoBtn.getAttribute('data-info')); return; }
+  const verifyInlineBtn = e.target.closest ? e.target.closest('[data-verify-lt]') : null;
+  if(verifyInlineBtn){
+    const txt = verifyInlineBtn.getAttribute('data-verify-lt');
+    const slotId = verifyInlineBtn.getAttribute('data-slot-id');
+    const slot = slotId ? $(slotId) : null;
+    if(slot) renderLanguageToolCard(slot, txt, 'ประโยคในบทสนทนา AI');
+    return;
+  }
+  if(e.target === $('infoBack')) closeInfo();
+  if(e.target === $('auditBack')) closeAuditHub();
+});
+
+$('infoClose').addEventListener('click', closeInfo);
+$('auditClose').addEventListener('click', closeAuditHub);
+$('btnHeaderAudit').addEventListener('click', () => openAuditHub('live'));
+$('btnOpenAudit').addEventListener('click', () => openAuditHub('live'));
+$('btnOpenSources').addEventListener('click', () => openAuditHub('sources'));
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    if($('infoBack').classList.contains('show')) closeInfo();
+    if($('auditBack').classList.contains('show')) closeAuditHub();
+  }
+});
+
+function buildHighlightedSentence(s, spans){
+  let marked = '';
+  let pos = 0;
+  spans.forEach(f => {
+    marked += esc(s.slice(pos, f.start)) +
+      `<mark style="--c:${TYPES[f.type].color}">${esc(s.slice(f.start, f.end))}</mark>`;
+    pos = f.end;
+  });
+  marked += esc(s.slice(pos));
+  return marked;
+}
+
+function buildXrayCards(spans){
+  return spans.map(f => {
+    const T = TYPES[f.type];
+    const ngramUrl = T.ngram ? buildNgramUrl(T.ngram[0], T.ngram[1]) : '';
+    return `<div class="err" style="--c:${T.color}">
+      <div class="err-top"><span class="tag">${T.label}</span><button class="info-btn" type="button" data-info="${f.type}">รายละเอียด</button></div>
+      <div class="err-fix"><s>${esc(f.found)}</s> → <b>${esc(f.fix)}</b></div>
+      <div class="err-exp"><b>โครงสร้างแบบไทย:</b> ${T.thai}</div>
+      <div class="err-exp"><b>โครงสร้างอังกฤษ:</b> ${T.eng}</div>
+      <div class="err-ref">
+        <span>อ้างอิง: ${esc(T.source)}</span>
+        ${ngramUrl ? `<a href="${ngramUrl}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;text-decoration:none">ดูสถิติ Ngram ↗</a>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'panel-' + target);
+    });
+    if(target === 'coach') $('answer').focus();
+    if(target === 'xray') $('xrayInput').focus();
+  });
+});
+
+// Category Filter & Coach Mode
+function initCategoryFilter(){
+  const sel = $('catFilter');
+  sel.innerHTML = `<option value="all">ทั้งหมด (${EX.length} ข้อ)</option>` +
+    TYPE_KEYS.map(k => {
+      const count = EX.filter(e => e.tags.includes(k)).length;
+      return `<option value="${k}">${TYPES[k].label} (${count} ข้อ)</option>`;
+    }).join('');
+  sel.onchange = () => {
+    activeCat = sel.value;
+    filteredList = activeCat === 'all' ? EX.slice() : EX.filter(e => e.tags.includes(activeCat));
+    listPos = 0;
+    noteText = '';
+    showExercise();
+  };
+}
+
+function currentEx(){ return filteredList[listPos] || EX[0]; }
+
+function renderBank(){
+  const box = $('bank');
+  box.innerHTML = '';
+  (currentEx().bank || []).forEach(w => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = w;
+    b.onclick = () => {
+      const inp = $('answer');
+      inp.value = (inp.value.trim() + ' ' + w).trim();
+      inp.focus();
+    };
+    box.appendChild(b);
+  });
+}
+
+function showExercise(){
+  const ex = currentEx();
+  const cefr = ex.cefr || TYPES[ex.tags[0]].cefr;
+  $('progress').textContent = `ข้อ ${listPos + 1} / ${filteredList.length}`;
+  $('coachBadges').innerHTML =
+    `<span class="mini-badge cefr">CEFR ${esc(cefr)}</span>` +
+    `<span class="mini-badge ${ex.level === 2 ? 'lv2' : ''}">ระดับ ${ex.level === 1 ? 'พื้นฐาน' : 'ท้าทาย'}</span>` +
+    ex.tags.map(t => `<span class="mini-badge" style="background:${TYPES[t].color}18;color:${TYPES[t].color}">${TYPES[t].label.split(' ')[0]}</span>`).join('');
+  $('prompt').textContent = ex.th;
+  const noteBox = $('note');
+  noteBox.innerHTML = '';
+  if(noteText){
+    const div = document.createElement('div');
+    div.className = 'note';
+    div.textContent = noteText;
+    noteBox.appendChild(div);
+  }
+  $('answer').value = '';
+  $('result').innerHTML = '';
+  lastChecked = null;
+  renderBank();
+}
+
+function checkCoach(){
+  const s = $('answer').value.trim();
+  if(!s){ showToast('พิมพ์คำตอบหรือกดคำจากคลังคำก่อนนะครับ'); return; }
+  const ex = currentEx();
+  const found = detectAll(s);
+  const match = closestAnswer(s, ex.answers);
+  const exactOk = found.length === 0 && match.dist === 0;
+  const nearTypo = found.length === 0 && !exactOk && (match.dist <= 2 || match.sim >= 85);
+
+  const sig = ex.id + '|' + s;
+  if(sig !== lastChecked){
+    lastChecked = sig;
+    recordRecent(ex.id);
+    if(exactOk){
+      stats.attempts++;
+      stats.correct++;
+      ex.tags.forEach(t => updateSkillMastery(t, +12, true));
+    } else if(found.length > 0){
+      stats.attempts++;
+      found.forEach(f => updateSkillMastery(f.type, -15, false));
+    } else if(!nearTypo){
+      stats.attempts++;
+    }
+    saveStats();
+  }
+
+  let html = '';
+  if(exactOk){
+    html = `<div class="verdict ok"><span>ถูกต้องสมบูรณ์</span><span>ความแม่นยำ 100%</span></div>
+      <div class="sentence-box">${esc(s)}</div>
+      <div class="ref-row"><div class="ref-text">ฟังการออกเสียงประโยคนี้: <b>${esc(match.answer)}</b></div>${ttsButtonsHtml(match.answer)}</div>`;
+  } else if(found.length > 0){
+    html = `<div class="verdict bad"><span>พบ ${found.length} จุดที่ติดโครงสร้างแบบไทย</span><span>คล้ายเฉลย ${match.sim}%</span></div>
+      <div class="sentence-box">${buildHighlightedSentence(s, found)}</div>
+      ${buildXrayCards(found)}
+      <div class="ref-row"><div class="ref-text">ประโยคอ้างอิง: <b>${esc(match.answer)}</b></div>${ttsButtonsHtml(match.answer)}</div>`;
+  } else if(nearTypo){
+    html = `<div class="verdict warn"><span>ใกล้เคียงเฉลยแล้ว อาจมีคำสะกดตกหล่นเล็กน้อย</span><span>คล้ายเฉลย ${match.sim}%</span></div>
+      <div class="sentence-box">${esc(s)}</div>
+      <div class="ref-row"><div class="ref-text">เทียบกับประโยคอ้างอิง: <b>${esc(match.answer)}</b></div>${ttsButtonsHtml(match.answer)}</div>`;
+  } else {
+    html = `<div class="verdict unk"><span>ไม่พบข้อผิดพลาดในกฎ 9 หมวด แต่รูปประโยคต่างจากเฉลย</span><span>คล้ายเฉลย ${match.sim}%</span></div>
+      <div class="sentence-box">${esc(s)}</div>
+      <div class="ref-row"><div class="ref-text">ประโยคอ้างอิง: <b>${esc(match.answer)}</b></div>${ttsButtonsHtml(match.answer)}</div>`;
+  }
+  html += `<div id="coachLtSlot"></div>`;
+  $('result').innerHTML = html;
+  renderLanguageToolCard($('coachLtSlot'), s, 'คำตอบของคุณ', ex.tags[0]);
+  renderMap();
+}
+
+function nextNormal(){
+  listPos = (listPos + 1) % filteredList.length;
+  noteText = '';
+  showExercise();
+  $('answer').focus();
+}
+
+function nextWeak(){
+  const cur = currentEx();
+  const recs = computeRecommendations(cur.id);
+  const top = recs[0];
+  if(!top) return;
+
+  activeCat = 'all';
+  $('catFilter').value = 'all';
+  filteredList = EX.slice();
+  listPos = top.index;
+  document.querySelector('.tab-btn[data-tab="coach"]').click();
+  noteText = `ระบบเลือกข้อนี้ให้เพื่อเน้นซ่อมจุดอ่อน “${top.reason}”`;
+  showExercise();
+  showToast('เลือกโจทย์ซ่อมจุดอ่อนให้แล้ว!');
+}
+
+// Tab 2: Trap Hunter
+function tokenizeSentence(sentence){
+  const tokens = [];
+  const re = /([A-Za-z0-9'’]+)|([^\sA-Za-z0-9'’]+)/g;
+  let m;
+  while((m = re.exec(sentence))){
+    tokens.push({ text: m[0], isWord: Boolean(m[1]), start: m.index, end: m.index + m[0].length });
+  }
+  return tokens;
+}
+
+function showTrap(){
+  const item = TRAPS[trapIdx];
+  $('trapProgress').textContent = `ด่านที่ ${trapIdx + 1} / ${TRAPS.length} (CEFR ${item.cefr})`;
+  trapTokens = tokenizeSentence(item.sentence);
+  trapSelected = new Set();
+  trapChecked = false;
+  $('trapResult').innerHTML = '';
+  renderTrapStage();
+}
+
+function renderTrapStage(evaluation = null){
+  const stage = $('trapStage');
+  stage.innerHTML = '';
+  trapTokens.forEach((tok, i) => {
+    if(!tok.isWord){
+      const sp = document.createElement('span');
+      sp.className = 'tok-punct';
+      sp.textContent = tok.text;
+      stage.appendChild(sp);
+      return;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tok';
+    btn.textContent = tok.text;
+    if(evaluation){
+      btn.disabled = true;
+      if(evaluation.hitToks.has(i)) btn.classList.add('hit');
+      else if(evaluation.missedToks.has(i)) btn.classList.add('missed');
+      else if(evaluation.falseToks.has(i)) btn.classList.add('false-alarm');
+    } else {
+      if(trapSelected.has(i)) btn.classList.add('selected');
+      btn.onclick = () => {
+        if(trapSelected.has(i)) trapSelected.delete(i);
+        else trapSelected.add(i);
+        renderTrapStage();
+      };
+    }
+    stage.appendChild(btn);
+  });
+}
+
+function checkTrap(){
+  if(trapChecked) return;
+  if(trapSelected.size === 0){ showToast('ลองกดเลือกคำที่คิดว่าผิดอย่างน้อย 1 คำก่อนครับ'); return; }
+  const item = TRAPS[trapIdx];
+  const spans = detectAll(item.sentence);
+  const spanTokenSets = spans.map(sp => {
+    const set = new Set();
+    trapTokens.forEach((t, i) => {
+      if(t.isWord && t.start < sp.end && t.end > sp.start) set.add(i);
+    });
+    return set;
+  });
+  const allErrorToks = new Set();
+  spanTokenSets.forEach(set => set.forEach(i => allErrorToks.add(i)));
+
+  const hitToks = new Set();
+  const missedToks = new Set();
+  let caughtCount = 0;
+
+  spans.forEach((sp, si) => {
+    const tSet = spanTokenSets[si];
+    let caught = false;
+    tSet.forEach(ti => { if(trapSelected.has(ti)) caught = true; });
+    if(caught){
+      caughtCount++;
+      tSet.forEach(ti => hitToks.add(ti));
+      updateSkillMastery(sp.type, +10, true);
+    } else {
+      tSet.forEach(ti => missedToks.add(ti));
+      updateSkillMastery(sp.type, -10, false);
+    }
+  });
+
+  const falseToks = new Set();
+  trapSelected.forEach(ti => { if(!allErrorToks.has(ti)) falseToks.add(ti); });
+
+  trapChecked = true;
+  stats.attempts++;
+  const perfect = caughtCount === spans.length && falseToks.size === 0;
+  if(perfect) stats.correct++;
+  saveStats();
+
+  renderTrapStage({ hitToks, missedToks, falseToks });
+  let verdictHtml = '';
+  if(perfect){
+    verdictHtml = `<div class="verdict ok"><span>ระบุจุดผิดได้ครบทั้งหมด ${spans.length}/${spans.length} จุด</span></div>`;
+  } else if(caughtCount > 0){
+    verdictHtml = `<div class="verdict warn"><span>จับได้ ${caughtCount}/${spans.length} จุด${falseToks.size ? ` (เลือกเกิน ${falseToks.size} คำ)` : ''}</span></div>`;
+  } else {
+    verdictHtml = `<div class="verdict bad"><span>ยังไม่ตรงกับจุดที่ผิด (ดูแถบสีแดงด้านบน)</span></div>`;
+  }
+
+  $('trapResult').innerHTML = `${verdictHtml}${buildXrayCards(spans)}
+    <div class="ref-row"><div class="ref-text">ประโยคที่ถูกต้อง: <b>${esc(item.fix)}</b></div>${ttsButtonsHtml(item.fix)}</div>
+    <div id="trapLtSlot"></div>`;
+  renderLanguageToolCard($('trapLtSlot'), item.fix, 'ประโยคที่แก้ไขแล้ว', item.tags[0]);
+  renderMap();
+}
+
+// Tab 3: Free Sentence Check (Instant Layer 1 + On-demand / Button Layer 2 LanguageTool API)
+function runXray(includeApi = false){
+  const s = $('xrayInput').value.trim();
+  if(!s){ $('xrayResult').innerHTML = ''; return; }
+  const found = detectAll(s);
+  const firstTag = found.length ? found[0].type : null;
+
+  let html = '';
+  if(found.length === 0){
+    html = `<div class="verdict ok"><span>ไม่พบข้อผิดพลาดตามโครงสร้างแบบไทยทั้ง 9 หมวด</span><span>0 จุดผิด (ชั้นที่ 1)</span></div>
+      <div class="sentence-box">${esc(s)}</div>
+      <div class="ref-row"><div class="ref-text">ฟังเสียงอ่านประโยคที่คุณพิมพ์</div>${ttsButtonsHtml(s)}</div>`;
+  } else {
+    html = `<div class="verdict bad"><span>พบ ${found.length} จุดที่ติดโครงสร้างแบบไทย</span><span>${new Set(found.map(f => f.type)).size} หมวดหมู่</span></div>
+      <div class="sentence-box">${buildHighlightedSentence(s, found)}</div>
+      ${buildXrayCards(found)}
+      <div class="ref-row"><div class="ref-text">ฟังเสียงประโยคต้นฉบับ</div>${ttsButtonsHtml(s)}</div>`;
+  }
+
+  html += `<div id="xrayLtSlot"></div>`;
+  $('xrayResult').innerHTML = html;
+
+  if(includeApi){
+    renderLanguageToolCard($('xrayLtSlot'), s, 'ประโยคที่ส่งตรวจ', firstTag);
+  } else {
+    $('xrayLtSlot').innerHTML = `<div class="lt-box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <span>ตรวจสอบไวยากรณ์และการสะกดคำมาตรฐานสากล (ชั้นที่ 2) เพิ่มเติม</span>
+      <button class="btn sm primary" type="button" id="btnXrayTriggerLt">ตรวจด้วย LanguageTool API</button>
+    </div>`;
+    const btn = $('btnXrayTriggerLt');
+    if(btn) btn.onclick = () => renderLanguageToolCard($('xrayLtSlot'), s, 'ประโยคที่ส่งตรวจ', firstTag);
+  }
+}
+
+// Sidebar Mastery Map
+function masteryColor(m){
+  if(m === null) return '#cbd5e1';
+  if(m < 50) return '#be1e3a';
+  if(m < 80) return '#a15c07';
+  return '#157347';
+}
+
+function renderMap(){
+  $('sAttempts').textContent = stats.attempts;
+  $('sAcc').textContent = stats.attempts ? Math.round((stats.correct / stats.attempts) * 100) + '%' : '-';
+  const tested = TYPE_KEYS.filter(k => stats.skills[k].mastery !== null);
+  $('sMastery').textContent = tested.length
+    ? Math.round(tested.reduce((sum, k) => sum + stats.skills[k].mastery, 0) / tested.length) + '%'
+    : '-';
+
+  const sortedKeys = TYPE_KEYS.slice().sort((a, b) => {
+    const sa = stats.skills[a], sb = stats.skills[b];
+    const ma = sa.mastery === null ? 999 : sa.mastery;
+    const mb = sb.mastery === null ? 999 : sb.mastery;
+    if(ma !== mb) return ma - mb;
+    return sb.errors - sa.errors;
+  });
+
+  $('map').innerHTML = sortedKeys.map(k => {
+    const sk = stats.skills[k];
+    const T = TYPES[k];
+    const pct = sk.mastery === null ? 0 : sk.mastery;
+    const labelText = sk.mastery === null ? 'ยังไม่วัดผล' : `${sk.mastery}%`;
+    const errPill = sk.errors > 0 ? `<span class="err-badge">พลาด ${sk.errors}</span>` : '';
+    return `<div class="skill-row">
+      <div class="skill-top">
+        <span class="skill-name"><span class="dot" style="background:${T.color}"></span>${T.label}<button class="info-btn" type="button" data-info="${k}">รายละเอียด</button></span>
+        <span class="skill-nums">${errPill}<b>${labelText}</b></span>
+      </div>
+      <div class="track"><div class="fill" style="width:${pct}%;background:${masteryColor(sk.mastery)}"></div></div>
+    </div>`;
+  }).join('');
+
+  const w = getWeakestSkill();
+  if(w){
+    const sw = stats.skills[w];
+    $('weak').innerHTML = `<div class="weak">จุดอ่อนอันดับ 1: <b>${TYPES[w].label}</b> <button class="info-btn" type="button" data-info="${w}">รายละเอียด</button> (ความเชี่ยวชาญ ${sw.mastery ?? 70}%, พลาด ${sw.errors} ครั้ง) — กด “ฝึกจุดอ่อนของฉัน” เพื่อรับโจทย์ซ่อมเรื่องนี้</div>`;
+  } else {
+    $('weak').innerHTML = `<div class="weak" style="background:var(--surface);border-color:var(--line);color:var(--muted)">ยังไม่มีประวัติการฝึก ลองทำแบบฝึกหัด หรือกด <b>“ข้อมูลตัวอย่าง”</b> เพื่อดูตัวอย่างแผนที่จุดอ่อน</div>`;
+  }
+}
+
+function loadDemoData(){
+  stats = createDefaultStats();
+  stats.attempts = 18;
+  stats.correct = 10;
+  stats.skills.tense       = { errors: 5, correct: 1, mastery: 32 };
+  stats.skills.collocation = { errors: 4, correct: 1, mastery: 40 };
+  stats.skills.redundancy  = { errors: 3, correct: 1, mastery: 48 };
+  stats.skills.article     = { errors: 2, correct: 2, mastery: 58 };
+  stats.skills.plural      = { errors: 2, correct: 3, mastery: 66 };
+  stats.skills.prep        = { errors: 1, correct: 2, mastery: 74 };
+  stats.skills.beverb      = { errors: 1, correct: 3, mastery: 82 };
+  stats.skills.sva         = { errors: 0, correct: 3, mastery: 90 };
+  stats.skills.order       = { errors: 0, correct: 2, mastery: 86 };
+  saveStats();
+  renderMap();
+  showToast('โหลดข้อมูลโปรไฟล์ตัวอย่างแล้ว!');
+}
+
+function resetAll(){
+  stats = createDefaultStats();
+  saveStats();
+  noteText = '';
+  renderMap();
+  showExercise();
+  showTrap();
+  $('xrayInput').value = '';
+  $('xrayResult').innerHTML = '';
+  showToast('รีเซ็ตสถิติทั้งหมดแล้ว');
+}
+
+// Coach, Trap, X-Ray, Sidebar event bindings
+$('btnCheck').onclick = checkCoach;
+$('answer').addEventListener('keydown', e => { if(e.key === 'Enter') checkCoach(); });
+$('btnWrong').onclick = () => { $('answer').value = currentEx().wrong; $('answer').focus(); };
+$('btnReveal').onclick = () => {
+  const ex = currentEx();
+  const ans = ex.answers[0];
+  $('result').innerHTML = `<div class="verdict unk"><span>เฉลยอ้างอิง</span><span>CEFR ${esc(ex.cefr || TYPES[ex.tags[0]].cefr)} • ${esc(TYPES[ex.tags[0]].source)}</span></div>
+    <div class="ref-row"><div class="ref-text"><b>${esc(ans)}</b></div>${ttsButtonsHtml(ans)}</div>
+    <div id="revealLtSlot"></div>`;
+  renderLanguageToolCard($('revealLtSlot'), ans, 'เฉลยอ้างอิงข้อนี้', ex.tags[0]);
+};
+$('btnNext').onclick = nextNormal;
+$('btnBackspace').onclick = () => {
+  const inp = $('answer');
+  const words = inp.value.trim().split(/\s+/).filter(Boolean);
+  words.pop();
+  inp.value = words.join(' ');
+  inp.focus();
+};
+$('btnClear').onclick = () => { $('answer').value = ''; $('answer').focus(); };
+
+$('btnTrapCheck').onclick = checkTrap;
+$('btnTrapClear').onclick = () => { if(!trapChecked){ trapSelected.clear(); renderTrapStage(); } };
+$('btnTrapNext').onclick = () => { trapIdx = (trapIdx + 1) % TRAPS.length; showTrap(); };
+
+let xrayTimer = null;
+$('xrayInput').addEventListener('input', () => { clearTimeout(xrayTimer); xrayTimer = setTimeout(() => runXray(false), 240); });
+$('btnXrayRun').onclick = () => runXray(true);
+$('btnXrayClear').onclick = () => { $('xrayInput').value = ''; $('xrayResult').innerHTML = ''; $('xrayInput').focus(); };
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => { $('xrayInput').value = btn.getAttribute('data-preset'); runXray(true); });
+});
+
+$('btnWeak').onclick = nextWeak;
+$('btnDemoData').onclick = loadDemoData;
+$('btnReset').onclick = resetAll;
+
+// ============================================================================
+// SECTION 5: AI VOICE CONVERSATION & ACCENT COACH (GEMINI AUDIO + TTS)
+// ============================================================================
+
+const DEFAULT_GEMINI_API_KEY = '';
+const API_KEY_STORAGE = 'thaiEnCoachGeminiKey';
+const GEMINI_AUDIO_MODEL = 'gemini-3-flash-preview';
+const GEMINI_FALLBACK_MODEL = 'gemini-2.5-flash';
+const GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+
+function getActiveApiKey(){
+  try {
+    const saved = localStorage.getItem(API_KEY_STORAGE);
+    if(saved && saved.trim()) return saved.trim();
+  } catch(e){}
+  return (DEFAULT_GEMINI_API_KEY || '').trim();
+}
+
+function updateApiKeyButtonState(){
+  const btn = $('btnAiKeyToggle');
+  if(!btn) return;
+  const hasKey = Boolean(getActiveApiKey());
+  btn.textContent = hasKey ? 'API Key พร้อมใช้' : 'ตั้งค่า API Key';
+  btn.classList.toggle('key-ok', hasKey);
+}
+
+const AI_SCENARIOS = {
+  cafe: {
+    name: 'สั่งกาแฟ',
+    starterEn: 'Hi there! Welcome to Campus Coffee. What can I get for you today?',
+    starterTh: 'สวัสดีครับ ยินดีต้อนรับสู่ Campus Coffee วันนี้รับเครื่องดื่มอะไรดีครับ?',
+    hintEn: 'I would like an iced latte with less sugar, please.',
+    rolePrompt: 'You are a friendly barista at a university cafe in Bangkok talking with a Thai college student.'
+  },
+  interview: {
+    name: 'สัมภาษณ์ฝึกงาน',
+    starterEn: 'Hello! Thanks for coming in today. Could you tell me a little bit about yourself and your major?',
+    starterTh: 'สวัสดีครับ ขอบคุณที่มาวันนี้ ช่วยแนะนำตัวและสาขาที่เรียนให้ฟังหน่อยได้ไหมครับ?',
+    hintEn: 'Hi, I am a computer science student and I enjoy building web applications.',
+    rolePrompt: 'You are a warm, encouraging tech internship interviewer talking with a Thai university student.'
+  },
+  group: {
+    name: 'คุยงานกลุ่ม',
+    starterEn: 'Hey! Our project presentation is next week. Which part would you like to work on?',
+    starterTh: 'เฮ้! สัปดาห์หน้าต้องพรีเซนต์โปรเจกต์แล้ว นายอยากรับผิดชอบส่วนไหนดี?',
+    hintEn: 'I can work on the demo and prepare the slides for our team.',
+    rolePrompt: 'You are an exchange student teammate collaborating on a university project with a Thai student.'
+  },
+  free: {
+    name: 'คุยอิสระ',
+    starterEn: 'Hey! How has your week been going so far? Anything fun or stressful happening?',
+    starterTh: 'เฮ้! สัปดาห์นี้เป็นยังไงบ้าง มีเรื่องสนุกหรือเรื่องเครียดอะไรไหม?',
+    hintEn: 'This week was quite busy because I had two exams, but now I feel relaxed.',
+    rolePrompt: 'You are a friendly English speaking buddy having a casual conversation with a Thai student.'
+  }
+};
+
+let aiScenarioKey = 'cafe';
+let aiHistory = [];
+let aiBusy = false;
+let lastAiReplyEn = '';
+let lastAiHintEn = '';
+let aiMsgSeq = 0;
+
+// Recording & DSP Silence Filter state
+let isRecording = false;
+let recAudioCtx = null;
+let recStream = null;
+let recSource = null;
+let recProcessor = null;
+let recBuffers = [];
+let recSampleRate = 44100;
+let recStartTime = 0;
+let recTimerInt = null;
+
+// Playback state (unlocked AudioContext avoids browser autoplay blocks)
+let aiPlayCtx = null;
+let activeAiSource = null;
+let activeAiAudio = null;
+let activeVoiceResolve = null;
+let voiceRunId = 0;
+const aiTtsCache = new Map();
+
+async function fetchWithRetry(url, options, maxRetries = 2){
+  let lastErr = null;
+  for(let attempt = 0; attempt <= maxRetries; attempt++){
+    try {
+      const res = await fetch(url, options);
+      if(res.ok) return res;
+      const errText = await res.text().catch(() => '');
+      lastErr = new Error(`HTTP ${res.status}: ${errText.slice(0, 160)}`);
+      if(res.status >= 400 && res.status < 500 && res.status !== 429){
+        throw lastErr;
+      }
+    } catch(err){
+      lastErr = err;
+    }
+    if(attempt < maxRetries){
+      await new Promise(r => setTimeout(r, 450 * Math.pow(2, attempt)));
+    }
+  }
+  throw lastErr || new Error('Network error');
+}
+
+function arrayBufferToBase64(buffer){
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunk = 0x8000;
+  for(let i = 0; i < bytes.length; i += chunk){
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToArrayBuffer(base64){
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for(let i = 0; i < binary.length; i++){
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+function pcm16ToWavBlob(pcm16, sampleRate){
+  const dataLen = pcm16.length * 2;
+  const buffer = new ArrayBuffer(44 + dataLen);
+  const view = new DataView(buffer);
+  const writeStr = (offset, str) => {
+    for(let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataLen, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, dataLen, true);
+  let offset = 44;
+  for(let i = 0; i < pcm16.length; i++, offset += 2){
+    view.setInt16(offset, pcm16[i], true);
+  }
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+function processRecordedAudio(chunks, inputRate, targetRate = 16000){
+  let totalLen = 0;
+  for(const c of chunks) totalLen += c.length;
+  const merged = new Float32Array(totalLen);
+  let pos = 0;
+  for(const c of chunks){
+    merged.set(c, pos);
+    pos += c.length;
+  }
+
+  const ratio = inputRate / targetRate;
+  const outLen = Math.max(1, Math.floor(merged.length / ratio));
+  const down = new Float32Array(outLen);
+  for(let i = 0; i < outLen; i++){
+    const start = Math.floor(i * ratio);
+    const end = Math.min(merged.length, Math.floor((i + 1) * ratio));
+    let sum = 0;
+    const count = Math.max(1, end - start);
+    for(let j = start; j < end; j++) sum += merged[j];
+    down[i] = sum / count;
+  }
+
+  const durationSec = outLen / targetRate;
+  const trimStart = durationSec > 0.65 ? Math.floor(targetRate * 0.07) : 0;
+  const trimEnd = durationSec > 0.65 ? Math.max(trimStart + 1, outLen - Math.floor(targetRate * 0.09)) : outLen;
+
+  const frameSize = Math.floor(targetRate * 0.02);
+  const frameRms = [];
+  let maxPeak = 0;
+  for(let i = trimStart; i + frameSize <= trimEnd; i += frameSize){
+    let sumSq = 0;
+    for(let j = 0; j < frameSize; j++){
+      const s = down[i + j];
+      const abs = Math.abs(s);
+      if(abs > maxPeak) maxPeak = abs;
+      sumSq += s * s;
+    }
+    frameRms.push(Math.sqrt(sumSq / frameSize));
+  }
+
+  const sortedRms = frameRms.slice().sort((a, b) => a - b);
+  const noiseFloor = sortedRms.length ? sortedRms[Math.floor(sortedRms.length * 0.25)] : 0;
+  const speechThreshold = Math.max(0.014, noiseFloor * 2.4);
+
+  let activeFrames = 0;
+  let maxFrameRms = 0;
+  for(const r of frameRms){
+    if(r > maxFrameRms) maxFrameRms = r;
+    if(r >= speechThreshold) activeFrames++;
+  }
+
+  const hasSpeech = durationSec >= 0.45 && activeFrames >= 8 && maxPeak >= 0.032 && maxFrameRms >= 0.015;
+
+  const pcm16 = new Int16Array(outLen);
+  for(let i = 0; i < outLen; i++){
+    const s = Math.max(-1, Math.min(1, down[i]));
+    pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  const wavBlob = pcm16ToWavBlob(pcm16, targetRate);
+
+  return { wavBlob, durationSec, hasSpeech, activeFrames, maxPeak, maxFrameRms };
+}
+
+function unlockAiAudio(){
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!aiPlayCtx) aiPlayCtx = new AudioCtx();
+    if(aiPlayCtx.state === 'suspended') aiPlayCtx.resume();
+    const silent = aiPlayCtx.createBuffer(1, 1, 22050);
+    const src = aiPlayCtx.createBufferSource();
+    src.buffer = silent;
+    src.connect(aiPlayCtx.destination);
+    src.start(0);
+  } catch(e){}
+  return aiPlayCtx;
+}
+
+function setVoiceStatus(label, showStop = false){
+  const el = $('aiVoiceStatus');
+  if(!el) return;
+  if(!label){
+    el.classList.remove('show');
+    el.innerHTML = '';
+    return;
+  }
+  el.classList.add('show');
+  el.innerHTML = `${esc(label)}` + (showStop ? ` <button class="ai-stop-btn" type="button" data-stop-ai-voice="1">หยุด</button>` : '');
+}
+
+function stopActiveAudioNodes(){
+  if(activeAiSource){
+    try { activeAiSource.onended = null; activeAiSource.stop(); } catch(e){}
+    activeAiSource = null;
+  }
+  if(activeAiAudio){
+    try { activeAiAudio.onended = null; activeAiAudio.onerror = null; activeAiAudio.pause(); } catch(e){}
+    activeAiAudio = null;
+  }
+  if(hasTTS){
+    try { window.speechSynthesis.cancel(); } catch(e){}
+  }
+  if(activeVoiceResolve){
+    const done = activeVoiceResolve;
+    activeVoiceResolve = null;
+    done();
+  }
+}
+
+function stopAiVoice(){
+  voiceRunId++;
+  stopActiveAudioNodes();
+  setVoiceStatus('');
+}
+
+async function ensureAiTts(text){
+  if(!text) return null;
+  let cached = aiTtsCache.get(text);
+  if(cached) return cached;
+
+  const apiKey = getActiveApiKey();
+  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const payload = {
+    contents: [{ parts: [{ text: 'Say naturally and clearly in a friendly conversational tone: ' + text }] }],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
+    },
+    model: GEMINI_TTS_MODEL
+  };
+  const res = await fetchWithRetry(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }, 1);
+  const data = await res.json();
+  const part = data?.candidates?.[0]?.content?.parts?.[0];
+  const audioData = part?.inlineData?.data;
+  const mimeType = part?.inlineData?.mimeType || '';
+  if(audioData && mimeType.startsWith('audio/')){
+    const rateMatch = mimeType.match(/rate=(\d+)/);
+    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+    const pcm16 = new Int16Array(base64ToArrayBuffer(audioData));
+    const wavUrl = URL.createObjectURL(pcm16ToWavBlob(pcm16, sampleRate));
+    cached = { pcm16, sampleRate, wavUrl };
+    aiTtsCache.set(text, cached);
+    return cached;
+  }
+  return null;
+}
+
+async function playAiVoice(text, rate = 1.0, customLabel = null, expectedRun = null){
+  if(!text) return;
+  let myRun = expectedRun;
+  if(myRun === null){
+    stopAiVoice();
+    myRun = voiceRunId;
+  } else {
+    stopActiveAudioNodes();
+    if(myRun !== voiceRunId) return;
+  }
+
+  const isSlow = rate < 0.95;
+  const speakingLabel = customLabel || (isSlow ? 'กำลังเล่นเสียง (ช้าลง)...' : 'กำลังเล่นเสียงสนทนา...');
+
+  if(!aiTtsCache.has(text)){
+    setVoiceStatus('กำลังสร้างเสียงพูด...', false);
+  }
+
+  try {
+    const cached = await ensureAiTts(text);
+    if(myRun !== voiceRunId) return;
+
+    if(cached){
+      if(isSlow){
+        try {
+          await new Promise((resolve, reject) => {
+            const audio = new Audio(cached.wavUrl);
+            audio.playbackRate = rate;
+            if('preservesPitch' in audio) audio.preservesPitch = true;
+            if('mozPreservesPitch' in audio) audio.mozPreservesPitch = true;
+            if('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+            activeAiAudio = audio;
+            activeVoiceResolve = resolve;
+            setVoiceStatus(speakingLabel, true);
+            audio.onended = () => {
+              if(activeAiAudio === audio) activeAiAudio = null;
+              if(activeVoiceResolve === resolve) activeVoiceResolve = null;
+              if(expectedRun === null && myRun === voiceRunId) setVoiceStatus('');
+              resolve();
+            };
+            audio.onerror = () => {
+              if(activeAiAudio === audio) activeAiAudio = null;
+              if(activeVoiceResolve === resolve) activeVoiceResolve = null;
+              reject(new Error('Audio element error'));
+            };
+            const p = audio.play();
+            if(p && typeof p.catch === 'function') p.catch(reject);
+          });
+          return;
+        } catch(audioErr){
+          if(myRun !== voiceRunId) return;
+        }
+      }
+
+      const ctx = unlockAiAudio();
+      if(ctx){
+        if(ctx.state === 'suspended') await ctx.resume();
+        if(myRun !== voiceRunId) return;
+        const buffer = ctx.createBuffer(1, cached.pcm16.length, cached.sampleRate);
+        const channel = buffer.getChannelData(0);
+        for(let i = 0; i < cached.pcm16.length; i++){
+          channel[i] = cached.pcm16[i] / 32768.0;
+        }
+        await new Promise(resolve => {
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.playbackRate.value = rate;
+          source.connect(ctx.destination);
+          activeAiSource = source;
+          activeVoiceResolve = resolve;
+          setVoiceStatus(speakingLabel, true);
+          source.onended = () => {
+            if(activeAiSource === source) activeAiSource = null;
+            if(activeVoiceResolve === resolve) activeVoiceResolve = null;
+            if(expectedRun === null && myRun === voiceRunId) setVoiceStatus('');
+            resolve();
+          };
+          source.start(0);
+        });
+        return;
+      }
+    }
+  } catch(e){}
+
+  if(myRun !== voiceRunId) return;
+
+  if(hasTTS){
+    try {
+      await new Promise(resolve => {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const v = getConsistentBrowserVoice();
+        if(v) u.voice = v;
+        u.lang = v ? v.lang : 'en-US';
+        u.rate = rate;
+        activeVoiceResolve = resolve;
+        const finish = () => {
+          if(activeVoiceResolve === resolve) activeVoiceResolve = null;
+          if(expectedRun === null && myRun === voiceRunId) setVoiceStatus('');
+          resolve();
+        };
+        u.onstart = () => { if(myRun === voiceRunId) setVoiceStatus(speakingLabel, true); };
+        u.onend = finish;
+        u.onerror = finish;
+        setVoiceStatus(speakingLabel, true);
+        window.speechSynthesis.speak(u);
+      });
+      return;
+    } catch(e){}
+  }
+
+  if(expectedRun === null && myRun === voiceRunId) setVoiceStatus('');
+}
+
+async function playAiSequence(items){
+  const list = (items || []).filter(it => it && it.text);
+  if(!list.length) return;
+  stopAiVoice();
+  const myRun = voiceRunId;
+
+  if(list.some(it => !aiTtsCache.has(it.text))){
+    setVoiceStatus('กำลังสร้างเสียงพูด...', false);
+  }
+  await Promise.allSettled(list.map(it => ensureAiTts(it.text)));
+  if(myRun !== voiceRunId) return;
+
+  for(let i = 0; i < list.length; i++){
+    if(myRun !== voiceRunId) return;
+    await playAiVoice(list[i].text, list[i].rate || 1.0, list[i].label || null, myRun);
+    if(myRun !== voiceRunId) return;
+    if(i < list.length - 1){
+      await new Promise(r => setTimeout(r, 260));
+    }
+  }
+  if(myRun === voiceRunId) setVoiceStatus('');
+}
+
+// Microphone Recording Controls
+async function startAiRecording(){
+  if(aiBusy || isRecording) return;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    appendSystemNotice('เบราว์เซอร์นี้ไม่รองรับการอัดเสียงจากไมโครโฟน กรุณาใช้ช่องพิมพ์ด้านล่างแทน', true);
+    return;
+  }
+  try {
+    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    recAudioCtx = new AudioCtx();
+    recSampleRate = recAudioCtx.sampleRate || 44100;
+    recSource = recAudioCtx.createMediaStreamSource(recStream);
+    recProcessor = recAudioCtx.createScriptProcessor(4096, 1, 1);
+    const zeroGain = recAudioCtx.createGain();
+    zeroGain.gain.value = 0;
+
+    recBuffers = [];
+    isRecording = true;
+    recStartTime = Date.now();
+
+    recProcessor.onaudioprocess = ev => {
+      if(!isRecording) return;
+      const input = ev.inputBuffer.getChannelData(0);
+      recBuffers.push(new Float32Array(input));
+      let sum = 0;
+      for(let i = 0; i < input.length; i++) sum += input[i] * input[i];
+      const rms = Math.sqrt(sum / input.length);
+      const pct = Math.min(100, Math.round(rms * 420));
+      $('micMeterFill').style.width = pct + '%';
+    };
+
+    recSource.connect(recProcessor);
+    recProcessor.connect(zeroGain);
+    zeroGain.connect(recAudioCtx.destination);
+
+    $('btnAiMic').classList.add('recording');
+    $('btnAiMic').innerHTML = '<span>หยุดบันทึกเสียงเพื่อส่งวิเคราะห์</span>';
+    $('micMeterBox').classList.add('show');
+    $('micTimer').textContent = '00:00';
+
+    clearInterval(recTimerInt);
+    recTimerInt = setInterval(() => {
+      const sec = Math.floor((Date.now() - recStartTime) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      $('micTimer').textContent = `${mm}:${ss}`;
+      if(sec >= 25) stopAiRecording(false);
+    }, 200);
+  } catch(err){
+    appendSystemNotice('ไม่สามารถเข้าถึงไมโครโฟนได้ กรุณาอนุญาตการใช้ไมโครโฟนในเบราว์เซอร์ หรือใช้ช่องพิมพ์ตอบแทน', true);
+    stopAiRecording(true);
+  }
+}
+
+async function stopAiRecording(discard = false){
+  const wasRecording = isRecording;
+  isRecording = false;
+  clearInterval(recTimerInt);
+
+  if(recProcessor){ try { recProcessor.disconnect(); } catch(e){} recProcessor = null; }
+  if(recSource){ try { recSource.disconnect(); } catch(e){} recSource = null; }
+  if(recStream){ try { recStream.getTracks().forEach(t => t.stop()); } catch(e){} recStream = null; }
+  if(recAudioCtx){ try { recAudioCtx.close(); } catch(e){} recAudioCtx = null; }
+
+  $('btnAiMic').classList.remove('recording');
+  $('btnAiMic').innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span>กดพูดภาษาอังกฤษ (วิเคราะห์สำเนียงและไวยากรณ์)</span>`;
+  $('micMeterBox').classList.remove('show');
+  $('micMeterFill').style.width = '0%';
+
+  if(discard || !wasRecording || !recBuffers.length) return;
+
+  const processed = processRecordedAudio(recBuffers, recSampleRate, 16000);
+  recBuffers = [];
+
+  if(!processed.hasSpeech){
+    appendSystemNotice('ไม่ได้ยินเสียงพูดที่ชัดเจนในคลิป กรุณากดพูดใกล้ไมโครโฟนให้ชัดขึ้น', true);
+    return;
+  }
+
+  const audioUrl = URL.createObjectURL(processed.wavBlob);
+  const wavBuffer = await processed.wavBlob.arrayBuffer();
+  const wavBase64 = arrayBufferToBase64(wavBuffer);
+  sendToAiCoach({ wavBase64, audioUrl });
+}
+
+function scrollAiChat(){
+  const box = $('aiChatLog');
+  if(box) box.scrollTop = box.scrollHeight;
+}
+
+function appendSystemNotice(text, isWarn = false){
+  const box = $('aiChatLog');
+  const div = document.createElement('div');
+  div.className = 'ai-system-msg' + (isWarn ? ' warn' : '');
+  div.textContent = text;
+  box.appendChild(div);
+  scrollAiChat();
+  return div;
+}
+
+function appendAiMessage({ en, th, hint }){
+  lastAiReplyEn = en || '';
+  lastAiHintEn = hint || '';
+  const slotId = 'aiLtSlot_' + (++aiMsgSeq);
+  const box = $('aiChatLog');
+  const row = document.createElement('div');
+  row.className = 'msg-row ai';
+  const safeEn = esc(en || '');
+  row.innerHTML = `<div class="bubble">
+    <div><b>${safeEn}</b></div>
+    ${th ? `<div class="bubble-th">${esc(th)}</div>` : ''}
+    ${hint ? `<div class="bubble-hint">แนวทางตอบ: ${esc(hint)}</div>` : ''}
+    <div class="bubble-actions">
+      <button class="btn sm" type="button" data-ai-voice="${safeEn}" data-rate="1">ฟังเสียง</button>
+      <button class="btn sm ghost" type="button" data-ai-voice="${safeEn}" data-rate="0.75">ช้าลง</button>
+      <button class="btn sm ghost" type="button" data-verify-lt="${safeEn}" data-slot-id="${slotId}">ตรวจ API สากล</button>
+    </div>
+  </div><div class="ai-lt-inline" id="${slotId}"></div>`;
+  box.appendChild(row);
+  scrollAiChat();
+}
+
+function appendUserMessage({
+  transcript,
+  audioUrl = null,
+  isAiSample = false,
+  accentScore = null,
+  accentSummaryTh = '',
+  tips = [],
+  grammarNotes = [],
+  localSpans = []
+}){
+  const slotId = 'aiUserLt_' + (++aiMsgSeq);
+  const box = $('aiChatLog');
+  const row = document.createElement('div');
+  row.className = 'msg-row user';
+  const safeText = esc(transcript || '');
+
+  let actionsHtml = '';
+  if(audioUrl){
+    actionsHtml += `<button class="btn sm" type="button" data-play-url="${esc(audioUrl)}">ฟังเสียงตัวเอง</button>`;
+  }
+  if(isAiSample){
+    actionsHtml += `<button class="btn sm" type="button" data-ai-voice="${safeText}" data-rate="1">ฟังประโยคนี้</button>` +
+      `<button class="btn sm" type="button" data-ai-voice="${safeText}" data-rate="0.75">ช้าลง</button>`;
+  }
+  actionsHtml += `<button class="btn sm" type="button" data-verify-lt="${safeText}" data-slot-id="${slotId}">ตรวจ API สากล</button>`;
+
+  let cardHtml = '';
+  const hasVoiceScore = accentScore !== null && accentScore !== undefined && accentScore > 0;
+  const hasTips = Array.isArray(tips) && tips.length > 0;
+  const hasGrammar = Array.isArray(grammarNotes) && grammarNotes.length > 0;
+  const hasLocal = Array.isArray(localSpans) && localSpans.length > 0;
+
+  if(hasVoiceScore || hasTips || hasGrammar || hasLocal){
+    const scoreClass = accentScore >= 80 ? 'hi' : accentScore >= 60 ? 'mid' : 'lo';
+    let headHtml = '';
+    if(hasVoiceScore){
+      headHtml = `<div class="accent-head">
+        <b>ผลการวิเคราะห์สำเนียงและการออกเสียง</b>
+        <span class="score-pill ${scoreClass}">ความชัดเจน ${accentScore}%</span>
+      </div>`;
+    } else {
+      headHtml = `<div class="accent-head"><b>ข้อสังเกตโครงสร้างประโยคแบบไทย</b></div>`;
+    }
+
+    const summaryHtml = accentSummaryTh ? `<div>${esc(accentSummaryTh)}</div>` : '';
+    const tipsHtml = hasTips
+      ? `<ul class="accent-tip-list">` + tips.map(t =>
+          `<li><span class="accent-word">${esc(t.word || '')}</span> — ${esc(t.thaiHabit || '')}${t.tipTh ? ` <b>(วิธีปรับ: ${esc(t.tipTh)})</b>` : ''}</li>`
+        ).join('') + `</ul>`
+      : '';
+
+    let grammarHtml = '';
+    if(hasLocal){
+      grammarHtml += localSpans.map(sp =>
+        `<div class="accent-grammar"><b>${esc(TYPES[sp.type].label)}:</b> <s>${esc(sp.found)}</s> → <b>${esc(sp.fix)}</b> (บันทึกลงแผนที่จุดอ่อนแล้ว)</div>`
+      ).join('');
+    }
+    if(hasGrammar){
+      grammarHtml += grammarNotes.map(g =>
+        `<div class="accent-grammar">${esc(g.issue || '')} → <b>${esc(g.fix || '')}</b></div>`
+      ).join('');
+    }
+
+    cardHtml = `<div class="accent-card">${headHtml}${summaryHtml}${tipsHtml}${grammarHtml}</div>`;
+  }
+
+  row.innerHTML = `<div class="bubble">
+    ${isAiSample ? `<div class="sample-badge">ตัวอย่างคำตอบอัตโนมัติ</div>` : ''}
+    <div>${safeText}</div>
+    ${actionsHtml ? `<div class="bubble-actions">${actionsHtml}</div>` : ''}
+  </div>${cardHtml}<div class="ai-lt-inline" id="${slotId}"></div>`;
+  box.appendChild(row);
+  scrollAiChat();
+}
+
+async function sendToAiCoach({ wavBase64 = null, audioUrl = null, typedText = '', promptAi = false }){
+  if(aiBusy) return;
+  aiBusy = true;
+  $('btnAiMic').disabled = true;
+  $('btnAiSend').disabled = true;
+  $('btnAiPrompt').disabled = true;
+
+  const loadingText = wavBase64
+    ? 'กำลังวิเคราะห์เสียงพูดและสำเนียงของคุณ...'
+    : promptAi
+      ? 'กำลังสร้างตัวอย่างคำตอบและบทสนทนาต่อ...'
+      : 'กำลังวิเคราะห์ประโยคและตอบกลับ...';
+  const loadingEl = appendSystemNotice(loadingText, false);
+
+  const sc = AI_SCENARIOS[aiScenarioKey];
+  const recentHist = aiHistory.slice(-8).map(h => `${h.role === 'user' ? 'Student' : 'AI'}: ${h.text}`).join('\n');
+
+  const systemPrompt = `${sc.rolePrompt}
+You are also an expert Thai-to-English accent & L1 interference coach.
+Always respond in strict JSON matching the schema.
+When analyzing audio:
+- CRITICAL ANTI-HALLUCINATION RULE: If the audio contains only silence, breathing, background hum, clicks, or unintelligible noise with no real human speech, you MUST set speechDetected=false and transcript="". Never guess or invent speech from context.
+- Otherwise set speechDetected=true, accurately transcribe what the student said in English, evaluate pronunciation clarity (accentScore 1-100), explain strengths/weaknesses briefly in friendly Thai (accentSummaryTh), and list up to 3 specific Thai-accent habits heard (e.g., dropped final -s/-t/-d/-ed, th→t/d, r/l swap, v→w, flat word stress) with actionable mouth/tongue tips in Thai.
+- Also note any Thai-English L1 grammar issues in grammarFixes.
+- Keep replyEn natural, friendly, and concise (1-2 sentences). Pay close attention to details the student already stated in the conversation (for example, do not ask "hot or iced?" if they already ordered an "iced latte"), provide natural Thai translation in replyTh, and give a helpful next line the student can practice saying in suggestedNextEn.`;
+
+  const userParts = [];
+  if(wavBase64){
+    userParts.push({ inlineData: { mimeType: 'audio/wav', data: wavBase64 } });
+    userParts.push({
+      text: `Conversation so far:\n${recentHist}\n\nListen carefully to the student's audio above. If there is no clear human speech, set speechDetected=false and transcript="". Otherwise transcribe it, evaluate Thai-English pronunciation and grammar, and reply naturally in JSON.`
+    });
+  } else if(promptAi){
+    userParts.push({
+      text: `Conversation so far:\n${recentHist}\n\nThe student clicked "Help me answer the previous question and continue". First, generate a natural, student-friendly English response that directly answers the AI's last message above and put that student response in "transcript". Then write the AI's natural follow-up reply to that answer in "replyEn" (1-2 sentences), its Thai translation in "replyTh", and a next practice suggestion in "suggestedNextEn". Set speechDetected=true, accentScore=0, accentSummaryTh="", pronunciationTips=[], grammarFixes=[]. Return JSON.`
+    });
+  } else {
+    userParts.push({
+      text: `Conversation so far:\n${recentHist}\n\nThe student typed: "${typedText}". Set speechDetected=true, transcript="${typedText}", accentScore=0, accentSummaryTh="", pronunciationTips=[], check Thai-English grammar in grammarFixes if needed, and reply naturally in JSON.`
+    });
+  }
+
+  const payload = {
+    contents: [{ role: 'user', parts: userParts }],
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          speechDetected: { type: 'BOOLEAN' },
+          transcript: { type: 'STRING' },
+          accentScore: { type: 'INTEGER' },
+          accentSummaryTh: { type: 'STRING' },
+          pronunciationTips: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                word: { type: 'STRING' },
+                thaiHabit: { type: 'STRING' },
+                tipTh: { type: 'STRING' }
+              }
+            }
+          },
+          grammarFixes: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                issue: { type: 'STRING' },
+                fix: { type: 'STRING' }
+              }
+            }
+          },
+          replyEn: { type: 'STRING' },
+          replyTh: { type: 'STRING' },
+          suggestedNextEn: { type: 'STRING' }
+        },
+        required: ['speechDetected', 'transcript', 'accentScore', 'accentSummaryTh', 'replyEn', 'replyTh', 'suggestedNextEn']
+      }
+    }
+  };
+
+  try {
+    const apiKey = getActiveApiKey();
+    const callModel = async (modelName) => {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      return await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }, 2);
+    };
+
+    let res;
+    try {
+      res = await callModel(GEMINI_AUDIO_MODEL);
+    } catch(primaryErr){
+      if(String(primaryErr && primaryErr.message || '').includes('HTTP 404')){
+        res = await callModel(GEMINI_FALLBACK_MODEL);
+      } else {
+        throw primaryErr;
+      }
+    }
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if(!rawText) throw new Error('Empty AI response');
+    const parsed = JSON.parse(rawText);
+    loadingEl.remove();
+
+    if(wavBase64 && (!parsed.speechDetected || !parsed.transcript || !parsed.transcript.trim())){
+      appendSystemNotice('ไม่พบเสียงพูดที่ชัดเจนในคลิปเสียงนี้ กรุณาลองบันทึกเสียงใหม่อีกครั้ง', true);
+      return;
+    }
+
+    let sampleAnswerForVoice = '';
+    if(promptAi){
+      const sampleAnswer = (parsed.transcript && parsed.transcript.trim()) || lastAiHintEn || 'Sounds great, could you tell me more?';
+      sampleAnswerForVoice = sampleAnswer;
+      aiHistory.push({ role: 'user', text: sampleAnswer });
+      appendUserMessage({
+        transcript: sampleAnswer,
+        isAiSample: true
+      });
+    } else {
+      const userTranscript = parsed.transcript || typedText || '';
+      const localSpans = detectAll(userTranscript);
+
+      if(localSpans.length > 0){
+        stats.attempts++;
+        localSpans.forEach(sp => updateSkillMastery(sp.type, -10, false));
+        saveStats();
+        renderMap();
+      }
+
+      aiHistory.push({ role: 'user', text: userTranscript });
+      appendUserMessage({
+        transcript: userTranscript,
+        audioUrl,
+        accentScore: wavBase64 ? parsed.accentScore : null,
+        accentSummaryTh: parsed.accentSummaryTh,
+        tips: parsed.pronunciationTips,
+        grammarNotes: parsed.grammarFixes,
+        localSpans
+      });
+    }
+
+    aiHistory.push({ role: 'model', text: parsed.replyEn });
+    appendAiMessage({
+      en: parsed.replyEn,
+      th: parsed.replyTh,
+      hint: parsed.suggestedNextEn
+    });
+
+    if(promptAi && sampleAnswerForVoice){
+      playAiSequence([
+        { text: sampleAnswerForVoice, rate: 1.0, label: 'กำลังอ่านตัวอย่างคำตอบ...' },
+        { text: parsed.replyEn, rate: 1.0, label: 'กำลังเล่นเสียงตอบกลับ...' }
+      ]);
+    } else {
+      playAiVoice(parsed.replyEn, 1.0);
+    }
+  } catch(err){
+    loadingEl.remove();
+    const msg = String(err && err.message || '');
+    const hasKey = Boolean(getActiveApiKey());
+    let reasonTh = 'ไม่สามารถเชื่อมต่อระบบสนทนาได้ในขณะนี้';
+    if(!hasKey && (msg.includes('HTTP 400') || msg.includes('HTTP 403'))){
+      reasonTh = 'กรุณาระบุ Gemini API Key ที่ปุ่ม “ตั้งค่า API Key” ด้านบนก่อนเริ่มใช้งานโหมดสนทนา';
+    } else if(msg.includes('API_KEY_INVALID') || msg.includes('HTTP 400') || msg.includes('HTTP 403')){
+      reasonTh = 'API Key ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน กรุณาตรวจสอบคีย์ในปุ่ม “ตั้งค่า API Key” ด้านบน';
+    } else if(msg.includes('HTTP 429')){
+      reasonTh = 'ส่งคำขอเกินโควต้าชั่วคราว (Rate Limit) กรุณารอสักครู่แล้วลองใหม่';
+    } else if(msg.includes('Failed to fetch') || msg.includes('NetworkError')){
+      reasonTh = 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตหรือเซิร์ฟเวอร์ API ได้';
+    }
+    appendSystemNotice(`${reasonTh}${msg ? ` (${msg.slice(0, 90)})` : ''}`, true);
+    if(!hasKey && $('aiKeyDrawer')) $('aiKeyDrawer').classList.add('show');
+  } finally {
+    aiBusy = false;
+    $('btnAiMic').disabled = false;
+    $('btnAiSend').disabled = false;
+    $('btnAiPrompt').disabled = false;
+  }
+}
+
+function initAiScenario(scKey, shouldSpeak = false){
+  aiScenarioKey = scKey;
+  aiHistory = [];
+  stopAiVoice();
+  if(isRecording) stopAiRecording(true);
+  document.querySelectorAll('.sc-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-sc') === scKey);
+  });
+  $('aiChatLog').innerHTML = '';
+  const sc = AI_SCENARIOS[scKey];
+  aiHistory.push({ role: 'model', text: sc.starterEn });
+  appendAiMessage({ en: sc.starterEn, th: sc.starterTh, hint: sc.hintEn });
+  if(shouldSpeak) playAiVoice(sc.starterEn, 1.0);
+}
+
+// Event bindings for AI tab
+$('btnAiMic').addEventListener('click', () => {
+  unlockAiAudio();
+  stopAiVoice();
+  if(isRecording) stopAiRecording(false);
+  else startAiRecording();
+});
+
+$('btnAiSend').addEventListener('click', () => {
+  unlockAiAudio();
+  const inp = $('aiTextInput');
+  const text = inp.value.trim();
+  if(!text || aiBusy) return;
+  inp.value = '';
+  sendToAiCoach({ typedText: text });
+});
+
+$('aiTextInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    unlockAiAudio();
+    $('btnAiSend').click();
+  }
+});
+
+$('btnAiPrompt').addEventListener('click', () => {
+  unlockAiAudio();
+  if(aiBusy) return;
+  const inp = $('aiTextInput');
+  const typed = inp.value.trim();
+  if(typed){
+    inp.value = '';
+    sendToAiCoach({ typedText: typed });
+  } else {
+    sendToAiCoach({ promptAi: true });
+  }
+});
+
+$('btnAiSpeakLast').addEventListener('click', () => {
+  unlockAiAudio();
+  if(lastAiReplyEn) playAiVoice(lastAiReplyEn, 1.0);
+});
+
+$('btnAiReset').addEventListener('click', () => {
+  unlockAiAudio();
+  initAiScenario(aiScenarioKey, true);
+  showToast('เริ่มบทสนทนาใหม่แล้ว');
+});
+
+document.querySelectorAll('.sc-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    unlockAiAudio();
+    initAiScenario(btn.getAttribute('data-sc'), true);
+  });
+});
+
+// API Key Drawer controls
+$('btnAiKeyToggle').addEventListener('click', () => {
+  const drawer = $('aiKeyDrawer');
+  drawer.classList.toggle('show');
+  if(drawer.classList.contains('show')){
+    $('aiKeyInput').value = getActiveApiKey();
+    $('aiKeyInput').focus();
+  }
+});
+
+$('btnAiKeySave').addEventListener('click', () => {
+  const val = $('aiKeyInput').value.trim();
+  if(!val){
+    showToast('กรุณาวาง Gemini API Key ก่อนกดบันทึก');
+    return;
+  }
+  try { localStorage.setItem(API_KEY_STORAGE, val); } catch(e){}
+  updateApiKeyButtonState();
+  $('aiKeyDrawer').classList.remove('show');
+  showToast('บันทึก Gemini API Key เรียบร้อยแล้ว!');
+});
+
+$('btnAiKeyClear').addEventListener('click', () => {
+  try { localStorage.removeItem(API_KEY_STORAGE); } catch(e){}
+  $('aiKeyInput').value = '';
+  updateApiKeyButtonState();
+  showToast('ล้าง API Key แล้ว');
+});
+
+// Delegated audio controls inside AI chat & status pill
+document.addEventListener('click', e => {
+  const stopBtn = e.target.closest ? e.target.closest('[data-stop-ai-voice]') : null;
+  if(stopBtn){ stopAiVoice(); return; }
+
+  const aiVoiceBtn = e.target.closest ? e.target.closest('[data-ai-voice]') : null;
+  if(aiVoiceBtn){
+    unlockAiAudio();
+    playAiVoice(aiVoiceBtn.getAttribute('data-ai-voice'), parseFloat(aiVoiceBtn.getAttribute('data-rate') || '1'));
+    return;
+  }
+
+  const userPlayBtn = e.target.closest ? e.target.closest('[data-play-url]') : null;
+  if(userPlayBtn){
+    stopAiVoice();
+    try {
+      const url = userPlayBtn.getAttribute('data-play-url');
+      const audio = new Audio(url);
+      activeAiAudio = audio;
+      audio.onended = () => { if(activeAiAudio === audio){ activeAiAudio = null; setVoiceStatus(''); } };
+      audio.onerror = () => { if(activeAiAudio === audio){ activeAiAudio = null; setVoiceStatus(''); } };
+      setVoiceStatus('กำลังเล่นเสียงของคุณ...', true);
+      audio.play().catch(() => setVoiceStatus(''));
+    } catch(err){}
+  }
+});
+
+// ============================================================================
+// INITIALIZE APPLICATION
+// ============================================================================
+initCategoryFilter();
+renderMap();
+showExercise();
+showTrap();
+updateApiKeyButtonState();
+initAiScenario('cafe', false);
+</script>
+</body>
+</html>
